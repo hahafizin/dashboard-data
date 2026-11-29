@@ -264,6 +264,13 @@
       height: 300px
     }
 
+    .chart .pie-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible
+    }
+
     .tablewrap {
       overflow: auto;
       max-height: 560px;
@@ -701,6 +708,7 @@
     function countFlag(data, key, want) { return data.filter(x => { const v = x[key]; return v === want || String(v).trim().toLowerCase() === (want ? 'true' : 'false') || (want && String(v).trim() === '1') || (!want && String(v).trim() === '0') }).length }
     const numberAnimations = new WeakMap();
     const pieAnimations = new WeakMap();
+    const pieColors = ['#18715c', '#d5a842', '#7198a8', '#aa83b3', '#dc8b73', '#8cab69'];
     function animateNumber(el, target, decimals = 0) {
       const token = {}; numberAnimations.set(el, token);
       const start = performance.now(), duration = 950;
@@ -715,33 +723,56 @@
       requestAnimationFrame(draw);
     }
     function set(id, v) { let el = document.getElementById(id); if (!el && (id === 'studentBoarding' || id === 'studentDay')) { const card = document.createElement('article'); card.className = 'card'; const label = document.createElement('p'); label.className = 'label'; label.textContent = id === 'studentBoarding' ? 'Asrama' : 'Harian'; el = document.createElement('p'); el.className = 'value'; el.id = id; card.append(label, el); document.querySelector('#page-murid .cards').appendChild(card) } if (!el) return; const numeric = typeof v === 'number' ? v : (typeof v === 'string' && /^\d+(\.\d+)?$/.test(v) ? Number(v) : NaN); if (Number.isFinite(numeric)) { const decimals = typeof v === 'string' && v.includes('.') ? v.split('.')[1].length : 0; animateNumber(el, numeric, decimals) } else el.textContent = String(v) }
-    function drawAnimatedPie(element, data, options) {
-      const chart = new google.visualization.PieChart(element);
-      const targets = Array.from({ length: data.getNumberOfRows() }, (_, r) => data.getValue(r, 1));
-      if (!targets.some(value => value > 0)) { chart.draw(data, options); return; }
+    function svgEl(name, attrs = {}) { const el = document.createElementNS('http://www.w3.org/2000/svg', name); Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value)); return el }
+    function pieSectorPath(cx, cy, radius, angle) {
+      if (angle <= 0) return `M ${cx} ${cy} Z`;
+      if (angle >= Math.PI * 2) return `M ${cx - radius} ${cy} A ${radius} ${radius} 0 1 0 ${cx + radius} ${cy} A ${radius} ${radius} 0 1 0 ${cx - radius} ${cy} Z`;
+      const startX = cx, startY = cy - radius;
+      const endX = cx + radius * Math.cos(-Math.PI / 2 + angle), endY = cy + radius * Math.sin(-Math.PI / 2 + angle);
+      return `M ${cx} ${cy} L ${startX} ${startY} A ${radius} ${radius} 0 ${angle > Math.PI ? 1 : 0} 1 ${endX} ${endY} Z`;
+    }
+    function drawAnimatedPie(element, title, pairs, colors = pieColors) {
+      const data = pairs.filter(pair => Number(pair[1]) > 0).map(pair => [String(pair[0]), Number(pair[1])]);
       const token = {}; pieAnimations.set(element, token);
-      targets.forEach((_, r) => data.setValue(r, 1, 0));
-      chart.draw(data, options);
-      const start = performance.now(), duration = 1200;
-      let lastDraw = 0;
+      element.replaceChildren(); element.style.height = 'auto'; element.style.minHeight = '260px';
+      if (!data.length) { const empty = document.createElement('p'); empty.className = 'empty'; empty.textContent = 'Tiada data untuk dipaparkan.'; element.appendChild(empty); return; }
+      const width = 520, height = Math.max(260, 56 + data.length * 26), cx = 130, cy = height / 2, radius = Math.min(100, cy - 12), hole = radius * .46;
+      const svg = svgEl('svg', { class: 'pie-svg', viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': title });
+      const defs = svgEl('defs'), clipId = 'pie-sweep-' + Math.random().toString(36).slice(2);
+      const clip = svgEl('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' }), clipPath = svgEl('path', { d: pieSectorPath(cx, cy, radius + 2, 0) });
+      clip.appendChild(clipPath); defs.appendChild(clip); svg.appendChild(defs);
+      const slices = svgEl('g', { 'clip-path': `url(#${clipId})` });
+      const total = data.reduce((sum, pair) => sum + pair[1], 0); let start = -Math.PI / 2;
+      data.forEach(([label, value], i) => {
+        const portion = value / total, end = start + portion * Math.PI * 2, color = colors[i % colors.length];
+        let slice;
+        if (portion >= .999999) slice = svgEl('circle', { cx, cy, r: radius, fill: color });
+        else {
+          const sx = cx + radius * Math.cos(start), sy = cy + radius * Math.sin(start), ex = cx + radius * Math.cos(end), ey = cy + radius * Math.sin(end);
+          const d = `M ${cx} ${cy} L ${sx} ${sy} A ${radius} ${radius} 0 ${portion > .5 ? 1 : 0} 1 ${ex} ${ey} Z`;
+          slice = svgEl('path', { d, fill: color, stroke: '#fff', 'stroke-width': '1.5' });
+        }
+        slices.appendChild(slice);
+        const rowY = 43 + i * 26;
+        svg.appendChild(svgEl('circle', { cx: 266, cy: rowY - 4, r: 5, fill: color }));
+        const legend = svgEl('text', { x: 280, y: rowY, fill: '#47665b', 'font-size': '12', 'font-family': 'system-ui, sans-serif' });
+        legend.textContent = `${label} · ${value.toLocaleString('ms-MY')} (${(portion * 100).toFixed(1)}%)`; svg.appendChild(legend);
+        start = end;
+      });
+      svg.insertBefore(slices, svg.childNodes[1] || null);
+      if (hole > 0) svg.appendChild(svgEl('circle', { cx, cy, r: hole, fill: '#fff' }));
+      element.appendChild(svg);
+      const started = performance.now(), duration = 1250;
       const frame = now => {
         if (pieAnimations.get(element) !== token) return;
-        const t = Math.min(1, (now - start) / duration);
-        if (now - lastDraw >= 32 || t === 1) {
-          const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-          targets.forEach((value, r) => data.setValue(r, 1, value * eased));
-          chart.draw(data, options);
-          lastDraw = now;
-        }
+        const t = Math.min(1, (now - started) / duration);
+        const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+        clipPath.setAttribute('d', pieSectorPath(cx, cy, radius + 2, Math.PI * 2 * eased));
         if (t < 1) requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
     }
-    function pie(id, title, pairs) {
-      const data = new google.visualization.DataTable(); data.addColumn('string', 'Kategori'); data.addColumn('number', 'Bilangan');
-      pairs.filter(x => x[1] > 0).forEach(pair => data.addRow(pair));
-      drawAnimatedPie(document.getElementById(id), data, { title, pieHole: .45, legend: { position: 'right', textStyle: { fontSize: 12 } }, chartArea: { width: '92%', height: '78%' }, colors: ['#18715c', '#d5a842', '#7198a8', '#aa83b3', '#dc8b73', '#8cab69'] });
-    }
+    function pie(id, title, pairs) { drawAnimatedPie(document.getElementById(id), title, pairs); }
     function distribution(data, key) { const m = new Map(); data.forEach(x => { const k = String(x[key] ?? '').trim(); if (k) m.set(k, (m.get(k) || 0) + 1) }); return [...m.entries()] }
     function drawVisibleCharts() {
       if (!google.visualization) return; if (document.getElementById('page-murid').classList.contains('active')) { pie('genderChart', 'Jantina', distribution(cache.students, 'JANTINA').map(([k, v]) => [k === 'L' ? 'Lelaki' : k === 'P' ? 'Perempuan' : k, v])); pie('boardingChart', 'Tempat Tinggal Pelajar', [['Asrama', countFlag(cache.students, 'COL_D', true)], ['Harian', countFlag(cache.students, 'COL_D', false)]]); pie('classChart', 'Kelas', distribution(cache.students, 'KELAS')); }
@@ -752,7 +783,7 @@
     function renderTeacherTable(data) { table('teacherTable', ['NAMA', 'JANTINA'], data) }
     function table(id, cols, data) { const box = document.getElementById(id), t = document.createElement('table'); t.className = 'data'; const head = document.createElement('thead'), hr = document.createElement('tr'); cols.forEach(c => { const th = document.createElement('th'); th.textContent = c; hr.appendChild(th) }); head.appendChild(hr); t.appendChild(head); const body = document.createElement('tbody'); data.forEach(row => { const tr = document.createElement('tr'); cols.forEach(c => { const td = document.createElement('td'); let v = row[c]; if (c === 'JANTINA') v = String(v) === 'L' ? 'Lelaki' : String(v) === 'P' ? 'Perempuan' : v; if (c === 'ASRAMA') v = String(v) === '1' ? 'Asrama' : String(v) === '0' ? 'Harian' : v; td.textContent = v == null ? '' : String(v); tr.appendChild(td) }); body.appendChild(tr) }); t.appendChild(body); box.replaceChildren(); const wrap = document.createElement('div'); wrap.className = 'tablewrap'; wrap.appendChild(t); box.appendChild(wrap) }
     function grade(score, levels) { if (score == null || score === '') return null; const n = Number(score); if (!Number.isFinite(n)) return null; const g = levels.find(x => n >= x.min && n <= x.max); return g ? g.grade : null }
-    function renderGradeCharts() { const host = document.getElementById('gradeCharts'); host.replaceChildren(); exams.forEach(exam => { const panel = document.createElement('article'); panel.className = 'gradepanel'; const h = document.createElement('h3'); h.textContent = exam; const div = document.createElement('div'); div.className = 'chart'; panel.append(h, div); host.appendChild(panel); const counts = new Map('ABCDEF'.split('').map(x => [x, 0])); cache.students.forEach(st => { const form = Number(String(st.KELAS ?? '').match(/\d/)?.[0]); const levels = form >= 4 ? cache.grade45 : cache.grade13; const g = grade(st[exam], levels); if (g && counts.has(g)) counts.set(g, counts.get(g) + 1) }); const dt = new google.visualization.DataTable(); dt.addColumn('string', 'Gred'); dt.addColumn('number', 'Murid');[...counts.entries()].forEach(x => dt.addRow(x)); drawAnimatedPie(div, dt, { pieHole: .4, legend: { position: 'right', textStyle: { fontSize: 11 } }, chartArea: { width: '95%', height: '80%' }, colors: ['#18715c', '#388b70', '#d5a842', '#7198a8', '#aa83b3', '#d47a70'] }) }) }
+    function renderGradeCharts() { const host = document.getElementById('gradeCharts'); host.replaceChildren(); exams.forEach(exam => { const panel = document.createElement('article'); panel.className = 'gradepanel'; const h = document.createElement('h3'); h.textContent = exam; const div = document.createElement('div'); div.className = 'chart'; panel.append(h, div); host.appendChild(panel); const counts = new Map('ABCDEF'.split('').map(x => [x, 0])); cache.students.forEach(st => { const form = Number(String(st.KELAS ?? '').match(/\d/)?.[0]); const levels = form >= 4 ? cache.grade45 : cache.grade13; const g = grade(st[exam], levels); if (g && counts.has(g)) counts.set(g, counts.get(g) + 1) }); drawAnimatedPie(div, exam, [...counts.entries()], ['#18715c', '#388b70', '#d5a842', '#7198a8', '#aa83b3', '#d47a70']) }) }
     document.querySelectorAll('.nav button').forEach(button => button.addEventListener('click', () => requestAnimationFrame(animateActivePage)));
     const materialBrowser = { rootId: null, currentId: null, items: [], loaded: false, loading: false };
     let orgLoaded = false;
