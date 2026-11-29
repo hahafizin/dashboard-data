@@ -534,7 +534,7 @@
       <div class="navlabel">Paparan</div>
       <nav class="nav"><button class="active" data-page="murid"><span class="icon">◉</span>Data Murid</button><button
           data-page="guru"><span class="icon">♙</span>Data Guru</button><button data-page="analisis"><span
-            class="icon">▥</span>Analisis Markah</button><button data-page="bahan"><span class="icon">▣</span>Bahan Pembelajaran</button><button data-page="organisasi"><span class="icon">⌘</span>Carta Organisasi</button></nav>
+            class="icon">▥</span>Analisis Markah</button><button data-page="bahan"><span class="icon">▣</span>Panitia Pendidikan Islam</button><button data-page="organisasi"><span class="icon">⌘</span>Carta Organisasi</button></nav>
       <div class="sidefoot">Data disegerakkan daripada Google Sheets</div>
     </aside>
     <main class="main">
@@ -642,7 +642,7 @@
       </section>
       <section id="page-bahan" class="page">
         <div class="panel materials-panel">
-          <div class="materials-head"><div><h2>Bahan Pembelajaran</h2><p class="caption">Pilih folder atau fail untuk pratonton di sini.</p></div><button class="btn" id="materialsReload">Muat semula</button></div>
+          <div class="materials-head"><div><h2>Panitia Pendidikan Islam</h2><p class="caption">Pilih folder atau fail untuk pratonton di sini.</p></div><button class="btn" id="materialsReload">Muat semula</button></div>
           <div id="materialsBreadcrumbs" class="breadcrumbs"></div>
           <div class="materials-layout"><div id="materialsList" class="materials-list"><p class="empty">Tekan “Muat semula” untuk memuatkan folder.</p></div><div id="materialsPreview" class="materials-preview"><div class="preview-placeholder">Pilih fail untuk melihat pratontonnya.</div></div></div>
           <p id="materialsStatus" class="caption" aria-live="polite"></p>
@@ -790,7 +790,7 @@
       const path = []; let node = map.get(materialBrowser.currentId);
       while (node) { path.unshift(node); node = map.get(node.parentId) }
       const crumbs = document.getElementById('materialsBreadcrumbs'); crumbs.replaceChildren();
-      const rootCrumb = document.createElement('button'); rootCrumb.className = 'crumb'; rootCrumb.textContent = 'Bahan Pembelajaran'; rootCrumb.onclick = () => { materialBrowser.currentId = materialBrowser.rootId; renderMaterials() }; crumbs.appendChild(rootCrumb);
+      const rootCrumb = document.createElement('button'); rootCrumb.className = 'crumb'; rootCrumb.textContent = 'Panitia Pendidikan Islam'; rootCrumb.onclick = () => { materialBrowser.currentId = materialBrowser.rootId; renderMaterials() }; crumbs.appendChild(rootCrumb);
       path.filter(item => item.id !== materialBrowser.rootId).forEach(item => { const sep = document.createElement('span'); sep.textContent = '›'; crumbs.appendChild(sep); const c = document.createElement('button'); c.className = 'crumb'; c.textContent = item.name; c.onclick = () => { materialBrowser.currentId = item.id; renderMaterials() }; crumbs.appendChild(c) });
       const children = materialBrowser.items.filter(item => item.parentId === materialBrowser.currentId).sort((a,b) => (a.mimeType === 'application/vnd.google-apps.folder' ? 0 : 1) - (b.mimeType === 'application/vnd.google-apps.folder' ? 0 : 1) || a.name.localeCompare(b.name, 'ms'));
       list.replaceChildren();
