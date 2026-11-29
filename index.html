@@ -494,20 +494,31 @@
     .materials-preview iframe { display:block;width:100%;height:68vh;min-height:440px;border:0;background:white }
     .preview-placeholder { padding:30px;text-align:center;color:var(--muted) }
     .org-panel { min-height: 65vh }
-    .org-chart { min-height: 420px; overflow: auto; padding: 12px 8px 28px; }
-    .org-chart > ul, .org-chart ul { display:flex; justify-content:center; position:relative; padding:24px 0 0; margin:0; }
-    .org-chart > ul { padding-top:0; }
-    .org-chart li { list-style:none; position:relative; text-align:center; padding:24px 9px 0; }
-    .org-chart > ul > li { padding-top:0; }
-    .org-chart li::before, .org-chart li::after { content:""; position:absolute; top:0; right:50%; width:50%; height:24px; border-top:1px solid #bfd1c7; }
-    .org-chart li::after { right:auto; left:50%; border-left:1px solid #bfd1c7; }
-    .org-chart li:only-child::before, .org-chart li:only-child::after { display:none; }
-    .org-chart li:first-child::before { border:0; }
-    .org-chart li:last-child::after { border:0; }
-    .org-chart li > ul::before { content:""; position:absolute; top:0; left:50%; height:24px; border-left:1px solid #bfd1c7; }
-    .org-node { position:relative; z-index:1; display:inline-flex; flex-direction:column; min-width:155px; max-width:220px; padding:13px 16px; border:1px solid #d9e8df; border-radius:13px; background:linear-gradient(145deg,#fff,#f2f8f4); box-shadow:0 6px 18px #153b360c; }
+    .org-toolbar { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:12px 0; }
+    .org-toolbar .btn { padding:7px 11px; }
+    .org-zoom-label { min-width:48px; color:var(--muted); font-size:12px; text-align:center; }
+    .org-chart { height:min(68vh, 780px); min-height:420px; overflow:auto; padding:14px; border:1px solid var(--line); border-radius:12px; background:#fbfdfb; touch-action:pan-x pan-y; overscroll-behavior:contain; }
+    .org-canvas { width:max-content; min-width:100%; min-height:100%; padding:12px 24px 36px; display:flex; justify-content:center; align-items:flex-start; transform-origin:top left; }
+    .org-tree { width:max-content; }
+    .org-tree ul { display:flex; justify-content:center; position:relative; width:max-content; padding:26px 0 0; margin:0 auto; }
+    .org-tree > ul { padding-top:0; }
+    .org-tree li { list-style:none; position:relative; flex:0 0 auto; text-align:center; padding:26px 9px 0; }
+    .org-tree > ul > li { padding-top:0; }
+    .org-tree li::before, .org-tree li::after { content:""; position:absolute; top:0; right:50%; width:50%; height:26px; border-top:1px solid #bfd1c7; }
+    .org-tree li::after { right:auto; left:50%; border-left:1px solid #bfd1c7; }
+    .org-tree li:only-child::before, .org-tree li:only-child::after { display:none; }
+    .org-tree li:first-child::before { border:0; }
+    .org-tree li:last-child::after { border:0; }
+    .org-tree li > ul::before { content:""; position:absolute; top:0; left:50%; height:26px; border-left:1px solid #bfd1c7; }
+    .org-tree > ul > li::before, .org-tree > ul > li::after { display:none; }
+    .org-node { position:relative; z-index:1; display:inline-flex; flex-direction:column; min-width:155px; max-width:220px; white-space:normal; overflow-wrap:anywhere; padding:13px 16px; border:1px solid #d9e8df; border-radius:13px; background:linear-gradient(145deg,#fff,#f2f8f4); box-shadow:0 6px 18px #153b360c; color:var(--ink); font:inherit; cursor:pointer; }
+    .org-node:hover, .org-node.selected { border-color:#79ae91; background:#eef7f1; box-shadow:0 7px 20px #18715c18; }
     .org-node strong { color:var(--green); font-size:13px; }
     .org-node span { margin-top:3px; color:var(--muted); font-size:12px; }
+    .org-details { margin-top:12px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .org-details h3 { margin:0 0 8px; font-size:14px; color:var(--green); }
+    .org-details p { margin:5px 0; font-size:12px; }
+    .org-details ul { margin:4px 0 0; padding-left:20px; color:var(--muted); font-size:12px; }
     .org-caption { margin:0 0 10px; color:var(--muted); font-size:11px; }
     @media(max-width:750px){.materials-layout{grid-template-columns:1fr}.materials-list{max-height:32vh}.materials-preview,.materials-preview iframe{min-height:52vh;height:52vh}}
 
@@ -534,7 +545,7 @@
       <div class="navlabel">Paparan</div>
       <nav class="nav"><button class="active" data-page="murid"><span class="icon">◉</span>Data Murid</button><button
           data-page="guru"><span class="icon">♙</span>Data Guru</button><button data-page="analisis"><span
-            class="icon">▥</span>Analisis Markah</button><button data-page="bahan"><span class="icon">▣</span>Panitia Pendidikan Islam</button><button data-page="organisasi"><span class="icon">⌘</span>Carta Organisasi</button></nav>
+            class="icon">▥</span>Analisis Markah</button><button data-page="bahan"><span class="icon">▣</span>Fail Panitia Pendidikan Islam</button><button data-page="organisasi"><span class="icon">⌘</span>Carta Organisasi</button></nav>
       <div class="sidefoot">Data disegerakkan daripada Google Sheets</div>
     </aside>
     <main class="main">
@@ -642,9 +653,9 @@
       </section>
       <section id="page-bahan" class="page">
         <div class="panel materials-panel">
-          <div class="materials-head"><div><h2>Panitia Pendidikan Islam</h2><p class="caption">Pilih folder atau fail untuk pratonton di sini.</p></div><button class="btn" id="materialsReload">Muat semula</button></div>
+          <div class="materials-head"><div><h2>Fail Panitia Pendidikan Islam</h2><p class="caption">Pilih folder atau fail untuk pratonton di sini.</p></div><button class="btn" id="materialsReload">Muat semula</button></div>
           <div id="materialsBreadcrumbs" class="breadcrumbs"></div>
-          <div class="materials-layout"><div id="materialsList" class="materials-list"><p class="empty">Tekan “Muat semula” untuk memuatkan folder.</p></div><div id="materialsPreview" class="materials-preview"><div class="preview-placeholder">Pilih fail untuk melihat pratontonnya.</div></div></div>
+          <div class="materials-layout"><div id="materialsList" class="materials-list"><p class="empty">Folder akan dimuatkan apabila tab dibuka.</p></div><div id="materialsPreview" class="materials-preview"><div class="preview-placeholder">Pilih fail untuk melihat pratontonnya.</div></div></div>
           <p id="materialsStatus" class="caption" aria-live="polite"></p>
         </div>
       </section>
@@ -652,7 +663,9 @@
         <div class="panel org-panel">
           <div class="materials-head"><div><h2>Carta Organisasi</h2><p class="caption">Struktur dibaca daripada sheet Carta Organisasi.</p></div><button class="btn" id="orgReload">Muat semula</button></div>
           <p id="orgStatus" class="org-caption" aria-live="polite">Tekan “Muat semula” untuk membaca carta organisasi.</p>
+          <div class="org-toolbar" aria-label="Kawalan carta organisasi"><button class="btn" id="orgZoomOut" type="button" aria-label="Zum keluar">−</button><span id="orgZoomLabel" class="org-zoom-label">100%</span><button class="btn" id="orgZoomIn" type="button" aria-label="Zum masuk">+</button><button class="btn" id="orgFit" type="button">Fit to all</button></div>
           <div id="orgChart" class="org-chart"><p class="empty">Carta organisasi akan dipaparkan di sini.</p></div>
+          <div id="orgDetails" class="org-details" aria-live="polite"><p class="caption">Klik kotak nama untuk melihat ketua dan ahli di bawahnya.</p></div>
         </div>
       </section>
       <div class="note">Paparan tidak memuatkan lajur IC. Pastikan sumber awam yang disambungkan juga tidak mengandungi
@@ -693,12 +706,44 @@
     function renderGradeCharts() { const host = document.getElementById('gradeCharts'); host.replaceChildren(); exams.forEach(exam => { const panel = document.createElement('article'); panel.className = 'gradepanel'; const h = document.createElement('h3'); h.textContent = exam; const div = document.createElement('div'); div.className = 'chart'; panel.append(h, div); host.appendChild(panel); const counts = new Map('ABCDEF'.split('').map(x => [x, 0])); cache.students.forEach(st => { const form = Number(String(st.KELAS ?? '').match(/\d/)?.[0]); const levels = form >= 4 ? cache.grade45 : cache.grade13; const g = grade(st[exam], levels); if (g && counts.has(g)) counts.set(g, counts.get(g) + 1) }); const dt = new google.visualization.DataTable(); dt.addColumn('string', 'Gred'); dt.addColumn('number', 'Murid');[...counts.entries()].forEach(x => dt.addRow(x)); new google.visualization.PieChart(div).draw(dt, { pieHole: .4, legend: { position: 'right', textStyle: { fontSize: 11 } }, chartArea: { width: '95%', height: '80%' }, colors: ['#18715c', '#388b70', '#d5a842', '#7198a8', '#aa83b3', '#d47a70'] }) }) }
     setInterval(() => { loadAll(); if (orgLoaded) loadOrganization() }, CONFIG.refreshMs);
     document.querySelectorAll('.nav button').forEach(button => button.addEventListener('click', () => requestAnimationFrame(animateActivePage)));
-    const materialBrowser = { rootId: null, currentId: null, items: [], loaded: false };
-    document.querySelectorAll('.nav button[data-page="bahan"]').forEach(button => button.addEventListener('click', () => { if (!materialBrowser.loaded) loadMaterials() }));
+    const materialBrowser = { rootId: null, currentId: null, items: [], loaded: false, loading: false };
+    document.querySelectorAll('.nav button[data-page="bahan"]').forEach(button => button.addEventListener('click', loadMaterials));
     document.getElementById('materialsReload').addEventListener('click', loadMaterials);
     let orgLoaded = false;
-    document.querySelectorAll('.nav button[data-page="organisasi"]').forEach(button => button.addEventListener('click', () => { if (!orgLoaded) loadOrganization() }));
+    const orgView = { scale: 1, nodes: null, pinchDistance: 0, pinchScale: 1 };
+    document.querySelectorAll('.nav button[data-page="organisasi"]').forEach(button => button.addEventListener('click', () => {
+      if (!orgLoaded) loadOrganization();
+      else requestAnimationFrame(fitOrgToAll);
+    }));
     document.getElementById('orgReload').addEventListener('click', loadOrganization);
+    document.getElementById('orgZoomIn').addEventListener('click', () => setOrgZoom(orgView.scale + .1));
+    document.getElementById('orgZoomOut').addEventListener('click', () => setOrgZoom(orgView.scale - .1));
+    document.getElementById('orgFit').addEventListener('click', fitOrgToAll);
+    const orgViewport = document.getElementById('orgChart');
+    orgViewport.addEventListener('touchstart', event => { if (event.touches.length === 2) { orgView.pinchDistance = touchDistance(event.touches); orgView.pinchScale = orgView.scale } }, { passive: true });
+    orgViewport.addEventListener('touchmove', event => { if (event.touches.length === 2) { event.preventDefault(); const distance = touchDistance(event.touches); if (orgView.pinchDistance) setOrgZoom(orgView.pinchScale * distance / orgView.pinchDistance) } }, { passive: false });
+    orgViewport.addEventListener('touchend', event => { if (event.touches.length < 2) orgView.pinchDistance = 0 }, { passive: true });
+    orgViewport.addEventListener('wheel', event => { if (event.ctrlKey || event.metaKey) { event.preventDefault(); setOrgZoom(orgView.scale + (event.deltaY < 0 ? .08 : -.08)) } }, { passive: false });
+    function touchDistance(touches) { const dx = touches[0].clientX - touches[1].clientX, dy = touches[0].clientY - touches[1].clientY; return Math.hypot(dx, dy) }
+    function setOrgZoom(scale) {
+      orgView.scale = Math.max(.25, Math.min(2.5, scale));
+      const canvas = document.querySelector('#orgChart .org-canvas');
+      if (canvas) canvas.style.zoom = String(orgView.scale);
+      document.getElementById('orgZoomLabel').textContent = Math.round(orgView.scale * 100) + '%';
+    }
+    function fitOrgToAll() {
+      const canvas = document.querySelector('#orgChart .org-canvas');
+      if (!canvas) return;
+      const viewport = document.getElementById('orgChart');
+      if (!viewport.clientWidth || !viewport.clientHeight) return;
+      canvas.style.zoom = '1';
+      orgView.scale = 1;
+      const width = Math.max(canvas.scrollWidth, canvas.offsetWidth);
+      const height = Math.max(canvas.scrollHeight, canvas.offsetHeight);
+      const scale = Math.min(1, (viewport.clientWidth - 32) / width, (viewport.clientHeight - 32) / height);
+      setOrgZoom(scale);
+      viewport.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
+    }
     async function loadOrganization() {
       const status = document.getElementById('orgStatus');
       status.textContent = 'Memuatkan carta daripada Google Sheets…';
@@ -708,7 +753,7 @@
         if (!nodes.length) throw new Error('Tiada baris organisasi yang sah. Semak lajur ID, Jawatan, Nama dan ID Ketua.');
         renderOrganization(nodes);
         orgLoaded = true;
-        status.textContent = `${nodes.length} jawatan dimuatkan. Carta akan dikemas kini apabila “Muat semula” ditekan.`;
+        status.textContent = `${nodes.length} jawatan dimuatkan. Klik kotak untuk melihat ketua dan ahli di bawahnya.`;
       } catch (error) {
         status.textContent = 'Carta tidak dapat dibaca. Pastikan tab Carta Organisasi diterbitkan ke web dan tajuk lajur berada pada baris pertama. ' + error.message;
         document.getElementById('orgChart').replaceChildren();
@@ -748,9 +793,14 @@
       const sortNodes = list => list.sort((a, b) => (a.order - b.order) || (a.role || a.name).localeCompare(b.role || b.name, 'ms'));
       const makeNode = (node, path = new Set()) => {
         const li = document.createElement('li');
-        const box = document.createElement('div'); box.className = 'org-node';
+        const box = document.createElement('button'); box.type = 'button'; box.className = 'org-node';
         if (node.role) { const role = document.createElement('strong'); role.textContent = node.role; box.appendChild(role); }
         if (node.name) { const name = document.createElement('span'); name.textContent = node.name; box.appendChild(name); }
+        box.setAttribute('aria-label', [node.role, node.name].filter(Boolean).join(': '));
+        box.addEventListener('click', () => {
+          host.querySelectorAll('.org-node').forEach(el => el.classList.toggle('selected', el === box));
+          renderOrgDetails(node, byId);
+        });
         li.appendChild(box); included.add(node.id);
         if (node.children.length && !path.has(node.id)) {
           const nextPath = new Set(path); nextPath.add(node.id);
@@ -762,14 +812,34 @@
       };
       // Children without a valid parent and any circular references are shown as top-level nodes.
       const top = sortNodes([...roots, ...[...byId.values()].filter(n => !roots.includes(n) && !included.has(n.id) && n.children.length > 0)]);
+      const canvas = document.createElement('div'); canvas.className = 'org-canvas';
+      const treeWrap = document.createElement('div'); treeWrap.className = 'org-tree';
       const tree = document.createElement('ul');
       top.forEach(node => { if (!included.has(node.id)) tree.appendChild(makeNode(node)); });
       [...byId.values()].filter(node => !included.has(node.id)).forEach(node => tree.appendChild(makeNode(node)));
-      host.appendChild(tree);
+      treeWrap.appendChild(tree); canvas.appendChild(treeWrap); host.appendChild(canvas);
+      renderOrgDetails(null, byId);
+      setOrgZoom(1);
+      requestAnimationFrame(fitOrgToAll);
+    }
+    function orgLabel(node) { return [node?.role, node?.name].filter(Boolean).join(' — ') || 'Tidak dinyatakan' }
+    function renderOrgDetails(node, byId) {
+      const box = document.getElementById('orgDetails'); box.replaceChildren();
+      if (!node) { const help = document.createElement('p'); help.className = 'caption'; help.textContent = 'Klik kotak nama untuk melihat ketua dan ahli di bawahnya.'; box.appendChild(help); return; }
+      const heading = document.createElement('h3'); heading.textContent = orgLabel(node); box.appendChild(heading);
+      let parent = byId.get(node.parentId);
+      const ancestors = [], seen = new Set([node.id]);
+      while (parent && !seen.has(parent.id)) { ancestors.unshift(orgLabel(parent)); seen.add(parent.id); parent = byId.get(parent.parentId); }
+      const manager = document.createElement('p'); manager.textContent = 'Rantaian ketua: ' + (ancestors.length ? ancestors.join(' → ') : 'Tiada (ketua tertinggi)'); box.appendChild(manager);
+      const reports = [...node.children].sort((a, b) => (a.order - b.order) || (a.role || a.name).localeCompare(b.role || b.name, 'ms'));
+      const reportLine = document.createElement('p'); reportLine.textContent = reports.length ? 'Ahli / jawatan di bawah:' : 'Tiada ahli atau jawatan di bawah.'; box.appendChild(reportLine);
+      if (reports.length) { const list = document.createElement('ul'); reports.forEach(report => { const item = document.createElement('li'); item.textContent = orgLabel(report); list.appendChild(item) }); box.appendChild(list); }
     }
     async function loadMaterials() {
       const status = document.getElementById('materialsStatus');
       if (!CONFIG.filesApiUrl.startsWith('https://')) { status.textContent = 'Tetapkan filesApiUrl kepada URL Cloudflare Worker anda.'; return }
+      if (materialBrowser.loading) return;
+      materialBrowser.loading = true;
       status.textContent = 'Memuatkan senarai bahan…';
       try {
         const response = await fetch(CONFIG.filesApiUrl, { headers: { Accept: 'application/json' } });
@@ -781,7 +851,8 @@
         materialBrowser.loaded = true;
         renderMaterials();
         status.textContent = materialBrowser.items.length + ' item dimuatkan.';
-      } catch (error) { status.textContent = 'Senarai bahan tidak dapat dimuatkan. Semak Worker, folder awam dan tetapan CORS. ' + error.message }
+      } catch (error) { status.textContent = 'Senarai fail tidak dapat dimuatkan. Semak Worker, folder awam dan tetapan CORS. ' + error.message }
+      finally { materialBrowser.loading = false }
     }
     function renderMaterials() {
       const list = document.getElementById('materialsList');
@@ -790,7 +861,7 @@
       const path = []; let node = map.get(materialBrowser.currentId);
       while (node) { path.unshift(node); node = map.get(node.parentId) }
       const crumbs = document.getElementById('materialsBreadcrumbs'); crumbs.replaceChildren();
-      const rootCrumb = document.createElement('button'); rootCrumb.className = 'crumb'; rootCrumb.textContent = 'Panitia Pendidikan Islam'; rootCrumb.onclick = () => { materialBrowser.currentId = materialBrowser.rootId; renderMaterials() }; crumbs.appendChild(rootCrumb);
+      const rootCrumb = document.createElement('button'); rootCrumb.className = 'crumb'; rootCrumb.textContent = 'Fail Panitia Pendidikan Islam'; rootCrumb.onclick = () => { materialBrowser.currentId = materialBrowser.rootId; renderMaterials() }; crumbs.appendChild(rootCrumb);
       path.filter(item => item.id !== materialBrowser.rootId).forEach(item => { const sep = document.createElement('span'); sep.textContent = '›'; crumbs.appendChild(sep); const c = document.createElement('button'); c.className = 'crumb'; c.textContent = item.name; c.onclick = () => { materialBrowser.currentId = item.id; renderMaterials() }; crumbs.appendChild(c) });
       const children = materialBrowser.items.filter(item => item.parentId === materialBrowser.currentId).sort((a,b) => (a.mimeType === 'application/vnd.google-apps.folder' ? 0 : 1) - (b.mimeType === 'application/vnd.google-apps.folder' ? 0 : 1) || a.name.localeCompare(b.name, 'ms'));
       list.replaceChildren();
