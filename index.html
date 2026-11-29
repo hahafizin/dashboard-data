@@ -493,6 +493,22 @@
     .materials-preview { min-height:440px;border:1px solid var(--line);border-radius:12px;background:#f7f9f8;overflow:hidden;display:grid;place-items:center }
     .materials-preview iframe { display:block;width:100%;height:68vh;min-height:440px;border:0;background:white }
     .preview-placeholder { padding:30px;text-align:center;color:var(--muted) }
+    .org-panel { min-height: 65vh }
+    .org-chart { min-height: 420px; overflow: auto; padding: 12px 8px 28px; }
+    .org-chart > ul, .org-chart ul { display:flex; justify-content:center; position:relative; padding:24px 0 0; margin:0; }
+    .org-chart > ul { padding-top:0; }
+    .org-chart li { list-style:none; position:relative; text-align:center; padding:24px 9px 0; }
+    .org-chart > ul > li { padding-top:0; }
+    .org-chart li::before, .org-chart li::after { content:""; position:absolute; top:0; right:50%; width:50%; height:24px; border-top:1px solid #bfd1c7; }
+    .org-chart li::after { right:auto; left:50%; border-left:1px solid #bfd1c7; }
+    .org-chart li:only-child::before, .org-chart li:only-child::after { display:none; }
+    .org-chart li:first-child::before { border:0; }
+    .org-chart li:last-child::after { border:0; }
+    .org-chart li > ul::before { content:""; position:absolute; top:0; left:50%; height:24px; border-left:1px solid #bfd1c7; }
+    .org-node { position:relative; z-index:1; display:inline-flex; flex-direction:column; min-width:155px; max-width:220px; padding:13px 16px; border:1px solid #d9e8df; border-radius:13px; background:linear-gradient(145deg,#fff,#f2f8f4); box-shadow:0 6px 18px #153b360c; }
+    .org-node strong { color:var(--green); font-size:13px; }
+    .org-node span { margin-top:3px; color:var(--muted); font-size:12px; }
+    .org-caption { margin:0 0 10px; color:var(--muted); font-size:11px; }
     @media(max-width:750px){.materials-layout{grid-template-columns:1fr}.materials-list{max-height:32vh}.materials-preview,.materials-preview iframe{min-height:52vh;height:52vh}}
 
     @media(prefers-reduced-motion:reduce) {
@@ -518,7 +534,7 @@
       <div class="navlabel">Paparan</div>
       <nav class="nav"><button class="active" data-page="murid"><span class="icon">◉</span>Data Murid</button><button
           data-page="guru"><span class="icon">♙</span>Data Guru</button><button data-page="analisis"><span
-            class="icon">▥</span>Analisis Markah</button><button data-page="bahan"><span class="icon">▣</span>Panitia Pendidikan Islam</button></nav>
+            class="icon">▥</span>Analisis Markah</button><button data-page="bahan"><span class="icon">▣</span>Bahan Pembelajaran</button><button data-page="organisasi"><span class="icon">⌘</span>Carta Organisasi</button></nav>
       <div class="sidefoot">Data disegerakkan daripada Google Sheets</div>
     </aside>
     <main class="main">
@@ -626,10 +642,17 @@
       </section>
       <section id="page-bahan" class="page">
         <div class="panel materials-panel">
-          <div class="materials-head"><div><h2>Panitia Pendidikan Islam</h2><p class="caption">Pilih folder atau fail untuk pratonton di sini.</p></div><button class="btn" id="materialsReload">Muat semula</button></div>
+          <div class="materials-head"><div><h2>Bahan Pembelajaran</h2><p class="caption">Pilih folder atau fail untuk pratonton di sini.</p></div><button class="btn" id="materialsReload">Muat semula</button></div>
           <div id="materialsBreadcrumbs" class="breadcrumbs"></div>
           <div class="materials-layout"><div id="materialsList" class="materials-list"><p class="empty">Tekan “Muat semula” untuk memuatkan folder.</p></div><div id="materialsPreview" class="materials-preview"><div class="preview-placeholder">Pilih fail untuk melihat pratontonnya.</div></div></div>
           <p id="materialsStatus" class="caption" aria-live="polite"></p>
+        </div>
+      </section>
+      <section id="page-organisasi" class="page">
+        <div class="panel org-panel">
+          <div class="materials-head"><div><h2>Carta Organisasi</h2><p class="caption">Struktur dibaca daripada sheet Carta Organisasi.</p></div><button class="btn" id="orgReload">Muat semula</button></div>
+          <p id="orgStatus" class="org-caption" aria-live="polite">Tekan “Muat semula” untuk membaca carta organisasi.</p>
+          <div id="orgChart" class="org-chart"><p class="empty">Carta organisasi akan dipaparkan di sini.</p></div>
         </div>
       </section>
       <div class="note">Paparan tidak memuatkan lajur IC. Pastikan sumber awam yang disambungkan juga tidak mengandungi
@@ -641,13 +664,14 @@
     // Tab MURID_PUBLIC: NAMA,KELAS,JANTINA,ASRAMA,TP,AR1,AR2,UASA,AMALI,PERCUBAAN_SPM_1,PERCUBAAN_SPM_2
     // Tab GURU_PUBLIC: NAMA,JANTINA. Tab ANALISIS_PUBLIC: julat gred D1:F7 dan H1:J7.
     // Terbitkan tab-tab ini ke web, jangan terbitkan tab MURID asal yang mempunyai IC.
-    const CONFIG = { spreadsheetId: '1aohfXHu8t-F26z9oTtYmVxb7HGqZvKwazFCh_q1eGHM', gids: { murid: '274933920', guru: '143512190', analisis: '255831517' }, filesApiUrl: 'https://googledrive-apikey.hahafiziin.workers.dev/api/files', refreshMs: 300000 };
+    const CONFIG = { spreadsheetId: '1aohfXHu8t-F26z9oTtYmVxb7HGqZvKwazFCh_q1eGHM', gids: { murid: '274933920', guru: '143512190', analisis: '255831517' }, orgSheetName: 'Carta Organisasi', filesApiUrl: 'GANTI_DENGAN_URL_CLOUDFLARE_WORKER', refreshMs: 300000 };
     const exams = ['AR1', 'AR2', 'UASA', 'AMALI', 'PERCUBAAN_SPM_1', 'PERCUBAAN_SPM_2'];
     let cache = { students: [], teachers: [], grade13: [], grade45: [] };
     google.charts.load('current', { packages: ['corechart'] }); google.charts.setOnLoadCallback(loadAll);
     document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x === b)); document.querySelectorAll('.page').forEach(x => x.classList.toggle('active', x.id === 'page-' + b.dataset.page)); document.getElementById('pageTitle').textContent = b.textContent.trim(); drawVisibleCharts() }));
     document.getElementById('refresh').addEventListener('click', loadAll); document.getElementById('studentSearch').addEventListener('input', () => renderStudentTable(cache.students));
     function queryTab(gid, query, range) { return new Promise((resolve, reject) => { const params = new URLSearchParams({ gid: String(gid), tqx: 'out:json' }); if (range) params.set('range', range); params.set('headers', '1'); const url = `https://docs.google.com/spreadsheets/d/${CONFIG.spreadsheetId}/gviz/tq?${params.toString()}`; const q = new google.visualization.Query(url); if (query) q.setQuery(query); q.send(r => r.isError() ? reject(new Error(r.getMessage())) : resolve(r.getDataTable())) }) }
+    function querySheetByName(sheetName) { return new Promise((resolve, reject) => { const params = new URLSearchParams({ sheet: sheetName, tqx: 'out:json', headers: '1' }); const q = new google.visualization.Query(`https://docs.google.com/spreadsheets/d/${CONFIG.spreadsheetId}/gviz/tq?${params.toString()}`); q.send(r => r.isError() ? reject(new Error(r.getMessage())) : resolve(r.getDataTable())) }) }
     function rows(dt) { const out = []; for (let r = 0; r < dt.getNumberOfRows(); r++) { const o = {}; for (let c = 0; c < dt.getNumberOfColumns(); c++) { const label = dt.getColumnLabel(c).trim().toUpperCase(); o[label] = dt.getValue(r, c) } o.COL_D = dt.getNumberOfColumns() > 3 ? dt.getValue(r, 3) : null; out.push(o) } return out }
     async function loadAll() { const s = document.getElementById('status'); s.textContent = 'Memuatkan data daripada Google Sheets…'; try { const [m, g, a13, a45] = await Promise.all([queryTab(CONFIG.gids.murid, 'select *'), queryTab(CONFIG.gids.guru, 'select *'), queryTab(CONFIG.gids.analisis, 'select *', 'B4:D10'), queryTab(CONFIG.gids.analisis, 'select *', 'F4:H10')]); cache.students = rows(m); cache.teachers = rows(g); cache.grade13 = gradeRows(a13); cache.grade45 = gradeRows(a45); renderAll(); s.textContent = 'Data berjaya dimuatkan.'; s.style.color = '#18715c'; document.getElementById('updated').textContent = 'Dikemas kini ' + new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }) } catch (e) { s.textContent = 'Data tidak dapat dibaca. Semak ID Sheet, GID tab dan tetapan Publish to web. ' + e.message; s.style.color = '#a0443d' } }
     function gradeRows(dt) { const x = []; for (let r = 0; r < dt.getNumberOfRows(); r++) { const label = String(dt.getValue(r, 0) ?? '').trim().toUpperCase(), min = Number(dt.getValue(r, 1)), max = Number(dt.getValue(r, 2)); if (/^[A-F]$/.test(label) && Number.isFinite(min) && Number.isFinite(max)) x.push({ grade: label, min, max }) } return x }
@@ -667,11 +691,82 @@
     function table(id, cols, data) { const box = document.getElementById(id), t = document.createElement('table'); t.className = 'data'; const head = document.createElement('thead'), hr = document.createElement('tr'); cols.forEach(c => { const th = document.createElement('th'); th.textContent = c; hr.appendChild(th) }); head.appendChild(hr); t.appendChild(head); const body = document.createElement('tbody'); data.forEach(row => { const tr = document.createElement('tr'); cols.forEach(c => { const td = document.createElement('td'); let v = row[c]; if (c === 'JANTINA') v = String(v) === 'L' ? 'Lelaki' : String(v) === 'P' ? 'Perempuan' : v; if (c === 'ASRAMA') v = String(v) === '1' ? 'Asrama' : String(v) === '0' ? 'Harian' : v; td.textContent = v == null ? '' : String(v); tr.appendChild(td) }); body.appendChild(tr) }); t.appendChild(body); box.replaceChildren(); const wrap = document.createElement('div'); wrap.className = 'tablewrap'; wrap.appendChild(t); box.appendChild(wrap) }
     function grade(score, levels) { if (score == null || score === '') return null; const n = Number(score); if (!Number.isFinite(n)) return null; const g = levels.find(x => n >= x.min && n <= x.max); return g ? g.grade : null }
     function renderGradeCharts() { const host = document.getElementById('gradeCharts'); host.replaceChildren(); exams.forEach(exam => { const panel = document.createElement('article'); panel.className = 'gradepanel'; const h = document.createElement('h3'); h.textContent = exam; const div = document.createElement('div'); div.className = 'chart'; panel.append(h, div); host.appendChild(panel); const counts = new Map('ABCDEF'.split('').map(x => [x, 0])); cache.students.forEach(st => { const form = Number(String(st.KELAS ?? '').match(/\d/)?.[0]); const levels = form >= 4 ? cache.grade45 : cache.grade13; const g = grade(st[exam], levels); if (g && counts.has(g)) counts.set(g, counts.get(g) + 1) }); const dt = new google.visualization.DataTable(); dt.addColumn('string', 'Gred'); dt.addColumn('number', 'Murid');[...counts.entries()].forEach(x => dt.addRow(x)); new google.visualization.PieChart(div).draw(dt, { pieHole: .4, legend: { position: 'right', textStyle: { fontSize: 11 } }, chartArea: { width: '95%', height: '80%' }, colors: ['#18715c', '#388b70', '#d5a842', '#7198a8', '#aa83b3', '#d47a70'] }) }) }
-    setInterval(loadAll, CONFIG.refreshMs);
+    setInterval(() => { loadAll(); if (orgLoaded) loadOrganization() }, CONFIG.refreshMs);
     document.querySelectorAll('.nav button').forEach(button => button.addEventListener('click', () => requestAnimationFrame(animateActivePage)));
     const materialBrowser = { rootId: null, currentId: null, items: [], loaded: false };
     document.querySelectorAll('.nav button[data-page="bahan"]').forEach(button => button.addEventListener('click', () => { if (!materialBrowser.loaded) loadMaterials() }));
     document.getElementById('materialsReload').addEventListener('click', loadMaterials);
+    let orgLoaded = false;
+    document.querySelectorAll('.nav button[data-page="organisasi"]').forEach(button => button.addEventListener('click', () => { if (!orgLoaded) loadOrganization() }));
+    document.getElementById('orgReload').addEventListener('click', loadOrganization);
+    async function loadOrganization() {
+      const status = document.getElementById('orgStatus');
+      status.textContent = 'Memuatkan carta daripada Google Sheets…';
+      try {
+        const dt = await querySheetByName(CONFIG.orgSheetName);
+        const nodes = organizationRows(dt);
+        if (!nodes.length) throw new Error('Tiada baris organisasi yang sah. Semak lajur ID, Jawatan, Nama dan ID Ketua.');
+        renderOrganization(nodes);
+        orgLoaded = true;
+        status.textContent = `${nodes.length} jawatan dimuatkan. Carta akan dikemas kini apabila “Muat semula” ditekan.`;
+      } catch (error) {
+        status.textContent = 'Carta tidak dapat dibaca. Pastikan tab Carta Organisasi diterbitkan ke web dan tajuk lajur berada pada baris pertama. ' + error.message;
+        document.getElementById('orgChart').replaceChildren();
+      }
+    }
+    function organizationRows(dt) {
+      const headers = Array.from({ length: dt.getNumberOfColumns() }, (_, c) => dt.getColumnLabel(c).trim().toUpperCase().replace(/\s+/g, ' '));
+      const findCol = (...names) => headers.findIndex(h => names.includes(h));
+      const idCol = findCol('ID');
+      const roleCol = findCol('JAWATAN', 'PERANAN', 'ROLE');
+      const nameCol = findCol('NAMA', 'NAMA PENUH');
+      const parentCol = findCol('ID KETUA', 'ID PENYELIA', 'ID INDUK', 'PARENT ID', 'KETUA');
+      const orderCol = findCol('SUSUNAN', 'TURUTAN', 'ORDER');
+      if (idCol < 0 || (roleCol < 0 && nameCol < 0) || parentCol < 0) throw new Error('Lajur wajib: ID, Jawatan atau Nama, dan ID Ketua.');
+      const result = [], seen = new Set();
+      for (let r = 0; r < dt.getNumberOfRows(); r++) {
+        const read = c => c < 0 ? '' : String(dt.getValue(r, c) ?? '').trim();
+        const id = read(idCol), role = read(roleCol), name = read(nameCol);
+        if (!id || (!role && !name) || seen.has(id)) continue;
+        seen.add(id);
+        const rawOrder = read(orderCol);
+        result.push({ id, parentId: read(parentCol), role, name, order: rawOrder === '' ? Number.MAX_SAFE_INTEGER : Number(rawOrder) });
+      }
+      return result;
+    }
+    function renderOrganization(nodes) {
+      const host = document.getElementById('orgChart');
+      host.replaceChildren();
+      const byId = new Map(nodes.map(node => [node.id, { ...node, children: [] }]));
+      const roots = [];
+      byId.forEach(node => {
+        const parent = byId.get(node.parentId);
+        if (node.parentId && parent && parent !== node) parent.children.push(node);
+        else roots.push(node);
+      });
+      const included = new Set();
+      const sortNodes = list => list.sort((a, b) => (a.order - b.order) || (a.role || a.name).localeCompare(b.role || b.name, 'ms'));
+      const makeNode = (node, path = new Set()) => {
+        const li = document.createElement('li');
+        const box = document.createElement('div'); box.className = 'org-node';
+        if (node.role) { const role = document.createElement('strong'); role.textContent = node.role; box.appendChild(role); }
+        if (node.name) { const name = document.createElement('span'); name.textContent = node.name; box.appendChild(name); }
+        li.appendChild(box); included.add(node.id);
+        if (node.children.length && !path.has(node.id)) {
+          const nextPath = new Set(path); nextPath.add(node.id);
+          const ul = document.createElement('ul');
+          sortNodes(node.children).filter(child => !nextPath.has(child.id)).forEach(child => ul.appendChild(makeNode(child, nextPath)));
+          if (ul.childElementCount) li.appendChild(ul);
+        }
+        return li;
+      };
+      // Children without a valid parent and any circular references are shown as top-level nodes.
+      const top = sortNodes([...roots, ...[...byId.values()].filter(n => !roots.includes(n) && !included.has(n.id) && n.children.length > 0)]);
+      const tree = document.createElement('ul');
+      top.forEach(node => { if (!included.has(node.id)) tree.appendChild(makeNode(node)); });
+      [...byId.values()].filter(node => !included.has(node.id)).forEach(node => tree.appendChild(makeNode(node)));
+      host.appendChild(tree);
+    }
     async function loadMaterials() {
       const status = document.getElementById('materialsStatus');
       if (!CONFIG.filesApiUrl.startsWith('https://')) { status.textContent = 'Tetapkan filesApiUrl kepada URL Cloudflare Worker anda.'; return }
@@ -695,7 +790,7 @@
       const path = []; let node = map.get(materialBrowser.currentId);
       while (node) { path.unshift(node); node = map.get(node.parentId) }
       const crumbs = document.getElementById('materialsBreadcrumbs'); crumbs.replaceChildren();
-      const rootCrumb = document.createElement('button'); rootCrumb.className = 'crumb'; rootCrumb.textContent = 'Panitia Pendidikan Islam'; rootCrumb.onclick = () => { materialBrowser.currentId = materialBrowser.rootId; renderMaterials() }; crumbs.appendChild(rootCrumb);
+      const rootCrumb = document.createElement('button'); rootCrumb.className = 'crumb'; rootCrumb.textContent = 'Bahan Pembelajaran'; rootCrumb.onclick = () => { materialBrowser.currentId = materialBrowser.rootId; renderMaterials() }; crumbs.appendChild(rootCrumb);
       path.filter(item => item.id !== materialBrowser.rootId).forEach(item => { const sep = document.createElement('span'); sep.textContent = '›'; crumbs.appendChild(sep); const c = document.createElement('button'); c.className = 'crumb'; c.textContent = item.name; c.onclick = () => { materialBrowser.currentId = item.id; renderMaterials() }; crumbs.appendChild(c) });
       const children = materialBrowser.items.filter(item => item.parentId === materialBrowser.currentId).sort((a,b) => (a.mimeType === 'application/vnd.google-apps.folder' ? 0 : 1) - (b.mimeType === 'application/vnd.google-apps.folder' ? 0 : 1) || a.name.localeCompare(b.name, 'ms'));
       list.replaceChildren();
