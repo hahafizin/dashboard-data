@@ -22,7 +22,7 @@
 // Tab MURID_PUBLIC: NAMA,KELAS,JANTINA,ASRAMA,TP,AR1,AR2,UASA,AMALI,PERCUBAAN_SPM_1,PERCUBAAN_SPM_2
 // Tab GURU_PUBLIC: NAMA,JANTINA. Tab ANALISIS_PUBLIC: julat gred D1:F7 dan H1:J7.
 // Terbitkan tab-tab ini ke web, jangan terbitkan tab MURID asal yang mempunyai IC.
-const CONFIG={spreadsheetId:'GANTI_DENGAN_ID_SHEET_AWAM',gids:{murid:'GID_MURID_PUBLIC',guru:'GID_GURU_PUBLIC',analisis:'GID_ANALISIS_PUBLIC'},refreshMs:300000};
+const CONFIG={spreadsheetId:'1io35RCmW-hnB644RruDWLT_VbDhCCOj0BkK_cZE1iEE',gids:{murid:'GID_MURID_PUBLIC',guru:'GID_GURU_PUBLIC',analisis:'GID_ANALISIS_PUBLIC'},refreshMs:300000};
 const exams=['AR1','AR2','UASA','AMALI','PERCUBAAN_SPM_1','PERCUBAAN_SPM_2'];
 let cache={students:[],teachers:[],grade13:[],grade45:[]};
 google.charts.load('current',{packages:['corechart']});google.charts.setOnLoadCallback(loadAll);
