@@ -106,8 +106,20 @@
 
     .nav .icon {
       width: 21px;
-      text-align: center;
-      font-size: 16px
+      height: 21px;
+      flex: 0 0 21px;
+      display: grid;
+      place-items: center
+    }
+
+    .nav .icon svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round
     }
 
     .sidefoot {
@@ -384,10 +396,6 @@
         padding: 9px
       }
 
-      .nav .icon {
-        display: none
-      }
-
       .main {
         padding: 20px 12px
       }
@@ -543,10 +551,13 @@
         <div><strong>Dashboard</strong><small>Pendidikan Islam</small></div>
       </div>
       <div class="navlabel">Paparan</div>
-      <nav class="nav"><button class="active" data-page="murid"><span class="icon">◉</span>Data Murid</button><button
-          data-page="guru"><span class="icon">♙</span>Data Guru</button><button data-page="analisis"><span
-            class="icon">▥</span>Analisis Markah</button><button data-page="bahan"><span class="icon">▣</span>Fail Panitia Pendidikan Islam</button><button data-page="organisasi"><span class="icon">⌘</span>Carta Organisasi</button></nav>
-      <div class="sidefoot">Data disegerakkan daripada Google Sheets</div>
+      <nav class="nav">
+        <button class="active" data-page="murid"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Data Murid</button>
+        <button data-page="guru"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3.5 3 8.5 3 12 0v-5M22 10v6"/><path d="M4 11v5"/></svg></span>Data Guru</button>
+        <button data-page="analisis"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16v-5M13 16V6M18 16V9"/></svg></span>Analisis Markah</button>
+        <button data-page="bahan"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 11h18"/></svg></span>Fail Panitia Pendidikan Islam</button>
+        <button data-page="organisasi"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/></svg></span>Carta Organisasi</button>
+      </nav>
     </aside>
     <main class="main">
       <header class="head">
@@ -555,8 +566,7 @@
           <h1 id="pageTitle">Data Murid</h1>
           <p class="subtitle">Paparan data sekolah dalam satu dashboard</p>
         </div>
-        <div class="actions"><button class="btn" id="refresh">Muat semula</button>
-          <div id="updated" class="updated">Menunggu data</div>
+        <div class="actions"><div id="updated" class="updated">Menunggu data</div>
         </div>
       </header>
       <p id="status" class="status">Memuatkan data…</p>
@@ -653,7 +663,7 @@
       </section>
       <section id="page-bahan" class="page">
         <div class="panel materials-panel">
-          <div class="materials-head"><div><h2>Fail Panitia Pendidikan Islam</h2><p class="caption">Pilih folder atau fail untuk pratonton di sini.</p></div><button class="btn" id="materialsReload">Muat semula</button></div>
+          <div class="materials-head"><div><h2>Fail Panitia Pendidikan Islam</h2><p class="caption">Pilih folder atau fail untuk pratonton di sini.</p></div></div>
           <div id="materialsBreadcrumbs" class="breadcrumbs"></div>
           <div class="materials-layout"><div id="materialsList" class="materials-list"><p class="empty">Folder akan dimuatkan apabila tab dibuka.</p></div><div id="materialsPreview" class="materials-preview"><div class="preview-placeholder">Pilih fail untuk melihat pratontonnya.</div></div></div>
           <p id="materialsStatus" class="caption" aria-live="polite"></p>
@@ -661,15 +671,13 @@
       </section>
       <section id="page-organisasi" class="page">
         <div class="panel org-panel">
-          <div class="materials-head"><div><h2>Carta Organisasi</h2><p class="caption">Struktur dibaca daripada sheet Carta Organisasi.</p></div><button class="btn" id="orgReload">Muat semula</button></div>
-          <p id="orgStatus" class="org-caption" aria-live="polite">Tekan “Muat semula” untuk membaca carta organisasi.</p>
+          <div class="materials-head"><div><h2>Carta Organisasi</h2><p class="caption">Struktur dibaca daripada sheet Carta Organisasi.</p></div></div>
+          <p id="orgStatus" class="org-caption" aria-live="polite">Memuatkan carta organisasi…</p>
           <div class="org-toolbar" aria-label="Kawalan carta organisasi"><button class="btn" id="orgZoomOut" type="button" aria-label="Zum keluar">−</button><span id="orgZoomLabel" class="org-zoom-label">100%</span><button class="btn" id="orgZoomIn" type="button" aria-label="Zum masuk">+</button><button class="btn" id="orgFit" type="button">Fit to all</button></div>
           <div id="orgChart" class="org-chart"><p class="empty">Carta organisasi akan dipaparkan di sini.</p></div>
           <div id="orgDetails" class="org-details" aria-live="polite"><p class="caption">Klik kotak nama untuk melihat ketua dan ahli di bawahnya.</p></div>
         </div>
       </section>
-      <div class="note">Paparan tidak memuatkan lajur IC. Pastikan sumber awam yang disambungkan juga tidak mengandungi
-        atau mendedahkan lajur IC.</div>
     </main>
   </div>
   <script>
@@ -677,12 +685,12 @@
     // Tab MURID_PUBLIC: NAMA,KELAS,JANTINA,ASRAMA,TP,AR1,AR2,UASA,AMALI,PERCUBAAN_SPM_1,PERCUBAAN_SPM_2
     // Tab GURU_PUBLIC: NAMA,JANTINA. Tab ANALISIS_PUBLIC: julat gred D1:F7 dan H1:J7.
     // Terbitkan tab-tab ini ke web, jangan terbitkan tab MURID asal yang mempunyai IC.
-    const CONFIG = { spreadsheetId: '1aohfXHu8t-F26z9oTtYmVxb7HGqZvKwazFCh_q1eGHM', gids: { murid: '274933920', guru: '143512190', analisis: '255831517' }, orgSheetName: 'Carta Organisasi', filesApiUrl: 'https://googledrive-apikey.hahafiziin.workers.dev/api/files', refreshMs: 300000 };
+    const CONFIG = { spreadsheetId: '1aohfXHu8t-F26z9oTtYmVxb7HGqZvKwazFCh_q1eGHM', gids: { murid: '274933920', guru: '143512190', analisis: '255831517' }, orgSheetName: 'Carta Organisasi', filesApiUrl: 'https://googledrive-apikey.hahafiziin.workers.dev/api/files' };
     const exams = ['AR1', 'AR2', 'UASA', 'AMALI', 'PERCUBAAN_SPM_1', 'PERCUBAAN_SPM_2'];
     let cache = { students: [], teachers: [], grade13: [], grade45: [] };
-    google.charts.load('current', { packages: ['corechart'] }); google.charts.setOnLoadCallback(loadAll);
+    google.charts.load('current', { packages: ['corechart'] }); google.charts.setOnLoadCallback(() => { loadAll(); loadOrganization(); loadMaterials() });
     document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x === b)); document.querySelectorAll('.page').forEach(x => x.classList.toggle('active', x.id === 'page-' + b.dataset.page)); document.getElementById('pageTitle').textContent = b.textContent.trim(); drawVisibleCharts() }));
-    document.getElementById('refresh').addEventListener('click', loadAll); document.getElementById('studentSearch').addEventListener('input', () => renderStudentTable(cache.students));
+    document.getElementById('studentSearch').addEventListener('input', () => renderStudentTable(cache.students));
     function queryTab(gid, query, range) { return new Promise((resolve, reject) => { const params = new URLSearchParams({ gid: String(gid), tqx: 'out:json' }); if (range) params.set('range', range); params.set('headers', '1'); const url = `https://docs.google.com/spreadsheets/d/${CONFIG.spreadsheetId}/gviz/tq?${params.toString()}`; const q = new google.visualization.Query(url); if (query) q.setQuery(query); q.send(r => r.isError() ? reject(new Error(r.getMessage())) : resolve(r.getDataTable())) }) }
     function querySheetByName(sheetName) { return new Promise((resolve, reject) => { const params = new URLSearchParams({ sheet: sheetName, tqx: 'out:json', headers: '1' }); const q = new google.visualization.Query(`https://docs.google.com/spreadsheets/d/${CONFIG.spreadsheetId}/gviz/tq?${params.toString()}`); q.send(r => r.isError() ? reject(new Error(r.getMessage())) : resolve(r.getDataTable())) }) }
     function rows(dt) { const out = []; for (let r = 0; r < dt.getNumberOfRows(); r++) { const o = {}; for (let c = 0; c < dt.getNumberOfColumns(); c++) { const label = dt.getColumnLabel(c).trim().toUpperCase(); o[label] = dt.getValue(r, c) } o.COL_D = dt.getNumberOfColumns() > 3 ? dt.getValue(r, 3) : null; out.push(o) } return out }
@@ -691,8 +699,49 @@
     function renderAll() { const ss = cache.students, gg = cache.teachers; const male = count(ss, 'JANTINA', 'L'), female = count(ss, 'JANTINA', 'P'); set('studentTotal', ss.length); set('studentMale', male); set('studentFemale', female); set('studentBoarding', countFlag(ss, 'COL_D', true)); set('studentDay', countFlag(ss, 'COL_D', false)); set('classTotal', new Set(ss.map(x => x.KELAS).filter(Boolean)).size); set('teacherTotal', gg.length); set('teacherMale', count(gg, 'JANTINA', 'L')); set('teacherFemale', count(gg, 'JANTINA', 'P')); set('analysisTotal', ss.length); const tps = ss.map(x => Number(x.TP)).filter(Number.isFinite); set('analysisTp', tps.length ? (tps.reduce((a, b) => a + b, 0) / tps.length).toFixed(1) : '—'); renderStudentTable(ss); renderTeacherTable(gg); drawVisibleCharts(); animateActivePage() }
     function count(data, key, value) { return data.filter(x => String(x[key] ?? '').trim().toUpperCase() === value).length }
     function countFlag(data, key, want) { return data.filter(x => { const v = x[key]; return v === want || String(v).trim().toLowerCase() === (want ? 'true' : 'false') || (want && String(v).trim() === '1') || (!want && String(v).trim() === '0') }).length }
-    function set(id, v) { let el = document.getElementById(id); if (!el && (id === 'studentBoarding' || id === 'studentDay')) { const card = document.createElement('article'); card.className = 'card'; const label = document.createElement('p'); label.className = 'label'; label.textContent = id === 'studentBoarding' ? 'Asrama' : 'Harian'; el = document.createElement('p'); el.className = 'value'; el.id = id; card.append(label, el); document.querySelector('#page-murid .cards').appendChild(card) } if (!el) return; el.textContent = typeof v === 'number' ? v.toLocaleString('ms-MY') : String(v) }
-    function pie(id, title, pairs) { const d = new google.visualization.DataTable(); d.addColumn('string', 'Kategori'); d.addColumn('number', 'Bilangan'); pairs.filter(x => x[1] > 0).forEach(x => d.addRow(x)); new google.visualization.PieChart(document.getElementById(id)).draw(d, { title: title, pieHole: .45, legend: { position: 'right', textStyle: { fontSize: 12 } }, chartArea: { width: '92%', height: '78%' }, animation: { startup: true, duration: 450, easing: 'out' }, colors: ['#18715c', '#d5a842', '#7198a8', '#aa83b3', '#dc8b73', '#8cab69'] }) }
+    const numberAnimations = new WeakMap();
+    const pieAnimations = new WeakMap();
+    function animateNumber(el, target, decimals = 0) {
+      const token = {}; numberAnimations.set(el, token);
+      const start = performance.now(), duration = 950;
+      const draw = now => {
+        if (numberAnimations.get(el) !== token) return;
+        const t = Math.min(1, (now - start) / duration);
+        const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+        const value = target * eased;
+        el.textContent = value.toLocaleString('ms-MY', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        if (t < 1) requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    }
+    function set(id, v) { let el = document.getElementById(id); if (!el && (id === 'studentBoarding' || id === 'studentDay')) { const card = document.createElement('article'); card.className = 'card'; const label = document.createElement('p'); label.className = 'label'; label.textContent = id === 'studentBoarding' ? 'Asrama' : 'Harian'; el = document.createElement('p'); el.className = 'value'; el.id = id; card.append(label, el); document.querySelector('#page-murid .cards').appendChild(card) } if (!el) return; const numeric = typeof v === 'number' ? v : (typeof v === 'string' && /^\d+(\.\d+)?$/.test(v) ? Number(v) : NaN); if (Number.isFinite(numeric)) { const decimals = typeof v === 'string' && v.includes('.') ? v.split('.')[1].length : 0; animateNumber(el, numeric, decimals) } else el.textContent = String(v) }
+    function drawAnimatedPie(element, data, options) {
+      const chart = new google.visualization.PieChart(element);
+      const targets = Array.from({ length: data.getNumberOfRows() }, (_, r) => data.getValue(r, 1));
+      if (!targets.some(value => value > 0)) { chart.draw(data, options); return; }
+      const token = {}; pieAnimations.set(element, token);
+      targets.forEach((_, r) => data.setValue(r, 1, 0));
+      chart.draw(data, options);
+      const start = performance.now(), duration = 1200;
+      let lastDraw = 0;
+      const frame = now => {
+        if (pieAnimations.get(element) !== token) return;
+        const t = Math.min(1, (now - start) / duration);
+        if (now - lastDraw >= 32 || t === 1) {
+          const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+          targets.forEach((value, r) => data.setValue(r, 1, value * eased));
+          chart.draw(data, options);
+          lastDraw = now;
+        }
+        if (t < 1) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+    function pie(id, title, pairs) {
+      const data = new google.visualization.DataTable(); data.addColumn('string', 'Kategori'); data.addColumn('number', 'Bilangan');
+      pairs.filter(x => x[1] > 0).forEach(pair => data.addRow(pair));
+      drawAnimatedPie(document.getElementById(id), data, { title, pieHole: .45, legend: { position: 'right', textStyle: { fontSize: 12 } }, chartArea: { width: '92%', height: '78%' }, colors: ['#18715c', '#d5a842', '#7198a8', '#aa83b3', '#dc8b73', '#8cab69'] });
+    }
     function distribution(data, key) { const m = new Map(); data.forEach(x => { const k = String(x[key] ?? '').trim(); if (k) m.set(k, (m.get(k) || 0) + 1) }); return [...m.entries()] }
     function drawVisibleCharts() {
       if (!google.visualization) return; if (document.getElementById('page-murid').classList.contains('active')) { pie('genderChart', 'Jantina', distribution(cache.students, 'JANTINA').map(([k, v]) => [k === 'L' ? 'Lelaki' : k === 'P' ? 'Perempuan' : k, v])); pie('boardingChart', 'Tempat Tinggal Pelajar', [['Asrama', countFlag(cache.students, 'COL_D', true)], ['Harian', countFlag(cache.students, 'COL_D', false)]]); pie('classChart', 'Kelas', distribution(cache.students, 'KELAS')); }
@@ -703,19 +752,11 @@
     function renderTeacherTable(data) { table('teacherTable', ['NAMA', 'JANTINA'], data) }
     function table(id, cols, data) { const box = document.getElementById(id), t = document.createElement('table'); t.className = 'data'; const head = document.createElement('thead'), hr = document.createElement('tr'); cols.forEach(c => { const th = document.createElement('th'); th.textContent = c; hr.appendChild(th) }); head.appendChild(hr); t.appendChild(head); const body = document.createElement('tbody'); data.forEach(row => { const tr = document.createElement('tr'); cols.forEach(c => { const td = document.createElement('td'); let v = row[c]; if (c === 'JANTINA') v = String(v) === 'L' ? 'Lelaki' : String(v) === 'P' ? 'Perempuan' : v; if (c === 'ASRAMA') v = String(v) === '1' ? 'Asrama' : String(v) === '0' ? 'Harian' : v; td.textContent = v == null ? '' : String(v); tr.appendChild(td) }); body.appendChild(tr) }); t.appendChild(body); box.replaceChildren(); const wrap = document.createElement('div'); wrap.className = 'tablewrap'; wrap.appendChild(t); box.appendChild(wrap) }
     function grade(score, levels) { if (score == null || score === '') return null; const n = Number(score); if (!Number.isFinite(n)) return null; const g = levels.find(x => n >= x.min && n <= x.max); return g ? g.grade : null }
-    function renderGradeCharts() { const host = document.getElementById('gradeCharts'); host.replaceChildren(); exams.forEach(exam => { const panel = document.createElement('article'); panel.className = 'gradepanel'; const h = document.createElement('h3'); h.textContent = exam; const div = document.createElement('div'); div.className = 'chart'; panel.append(h, div); host.appendChild(panel); const counts = new Map('ABCDEF'.split('').map(x => [x, 0])); cache.students.forEach(st => { const form = Number(String(st.KELAS ?? '').match(/\d/)?.[0]); const levels = form >= 4 ? cache.grade45 : cache.grade13; const g = grade(st[exam], levels); if (g && counts.has(g)) counts.set(g, counts.get(g) + 1) }); const dt = new google.visualization.DataTable(); dt.addColumn('string', 'Gred'); dt.addColumn('number', 'Murid');[...counts.entries()].forEach(x => dt.addRow(x)); new google.visualization.PieChart(div).draw(dt, { pieHole: .4, legend: { position: 'right', textStyle: { fontSize: 11 } }, chartArea: { width: '95%', height: '80%' }, colors: ['#18715c', '#388b70', '#d5a842', '#7198a8', '#aa83b3', '#d47a70'] }) }) }
-    setInterval(() => { loadAll(); if (orgLoaded) loadOrganization() }, CONFIG.refreshMs);
+    function renderGradeCharts() { const host = document.getElementById('gradeCharts'); host.replaceChildren(); exams.forEach(exam => { const panel = document.createElement('article'); panel.className = 'gradepanel'; const h = document.createElement('h3'); h.textContent = exam; const div = document.createElement('div'); div.className = 'chart'; panel.append(h, div); host.appendChild(panel); const counts = new Map('ABCDEF'.split('').map(x => [x, 0])); cache.students.forEach(st => { const form = Number(String(st.KELAS ?? '').match(/\d/)?.[0]); const levels = form >= 4 ? cache.grade45 : cache.grade13; const g = grade(st[exam], levels); if (g && counts.has(g)) counts.set(g, counts.get(g) + 1) }); const dt = new google.visualization.DataTable(); dt.addColumn('string', 'Gred'); dt.addColumn('number', 'Murid');[...counts.entries()].forEach(x => dt.addRow(x)); drawAnimatedPie(div, dt, { pieHole: .4, legend: { position: 'right', textStyle: { fontSize: 11 } }, chartArea: { width: '95%', height: '80%' }, colors: ['#18715c', '#388b70', '#d5a842', '#7198a8', '#aa83b3', '#d47a70'] }) }) }
     document.querySelectorAll('.nav button').forEach(button => button.addEventListener('click', () => requestAnimationFrame(animateActivePage)));
     const materialBrowser = { rootId: null, currentId: null, items: [], loaded: false, loading: false };
-    document.querySelectorAll('.nav button[data-page="bahan"]').forEach(button => button.addEventListener('click', loadMaterials));
-    document.getElementById('materialsReload').addEventListener('click', loadMaterials);
     let orgLoaded = false;
     const orgView = { scale: 1, nodes: null, pinchDistance: 0, pinchScale: 1 };
-    document.querySelectorAll('.nav button[data-page="organisasi"]').forEach(button => button.addEventListener('click', () => {
-      if (!orgLoaded) loadOrganization();
-      else requestAnimationFrame(fitOrgToAll);
-    }));
-    document.getElementById('orgReload').addEventListener('click', loadOrganization);
     document.getElementById('orgZoomIn').addEventListener('click', () => setOrgZoom(orgView.scale + .1));
     document.getElementById('orgZoomOut').addEventListener('click', () => setOrgZoom(orgView.scale - .1));
     document.getElementById('orgFit').addEventListener('click', fitOrgToAll);
