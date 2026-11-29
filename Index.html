@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard Data Murid</title>
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    :root{--ink:#17342d;--muted:#6d8179;--green:#176b59;--mint:#e7f3ed;--bg:#f3f7f4;--line:#e2ebe5}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+    main{max-width:1120px;margin:auto;padding:28px 20px 50px}.hero{padding:30px;border-radius:24px;background:linear-gradient(120deg,#123f39,#247d67);color:white}
+    .eyebrow{margin:0;color:#c9e5d8;font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:700}h1{margin:7px 0;font-size:clamp(27px,4vw,40px)}.sub{margin:0;color:#d9eee3}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 2px 12px}.row h2{margin:0;font-size:17px}
+    button{border:1px solid var(--line);border-radius:10px;background:white;color:var(--green);padding:9px 14px;font-weight:700;cursor:pointer}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card,.panel{border:1px solid var(--line);border-radius:17px;background:white;box-shadow:0 8px 22px #17342d0a}
+    .card{padding:20px}.label{margin:0;color:var(--muted);font-size:12px;font-weight:700}.value{margin:12px 0 0;font-size:34px;font-weight:800;color:var(--green)}
+    .panel{margin-top:14px;padding:20px}.panel h2{margin:0 0 12px;font-size:16px}#chart{height:390px}.notice{margin-top:14px;padding:13px 15px;background:#fffdf2;border:1px solid #eee6c9;border-radius:12px;color:#6c674a;font-size:12px}
+    #status{min-height:24px;margin:12px 2px;color:#a0443d;font-size:13px}.muted{color:var(--muted)}
+    @media(max-width:700px){main{padding:14px 12px}.hero{padding:23px}.cards{grid-template-columns:1fr}.card{padding:16px}.value{font-size:29px}#chart{height:360px}}
+  </style>
+</head>
+<body><main>
+  <header class="hero"><p class="eyebrow">Ringkasan prestasi</p><h1>Dashboard Data Murid</h1><p class="sub">Agregat murid dan purata markah peperiksaan mengikut TP</p></header>
+  <div class="row"><h2>Gambaran keseluruhan</h2><button id="refresh" onclick="loadData()">Muat semula</button></div>
+  <section class="cards">
+    <article class="card"><p class="label">Jumlah murid</p><p id="total" class="value">—</p></article>
+    <article class="card"><p class="label">Purata TP</p><p id="avgTp" class="value">—</p></article>
+    <article class="card"><p class="label">Purata markah keseluruhan</p><p id="avgExam" class="value">—</p></article>
+  </section>
+  <section class="panel"><h2>Purata markah peperiksaan mengikut TP</h2><div id="chart"></div></section>
+  <div class="notice">Paparan ini hanya mengambil lajur TP dan markah exam (F:L). Nama dan nombor IC tidak dibaca atau dipaparkan.</div>
+  <p id="status"></p>
+</main>
+<script>
+  // Tukar SPREADSHEET_ID jika ID Google Sheet berbeza.
+  // Tab MURID dalam Data.xlsx mempunyai TP di F dan markah di G:L.
+  const SPREADSHEET_ID = '1io35RCmW-hnB644RruDWLT_VbDhCCOj0BkK_cZE1iEE';
+  const SHEET_GID = '0'; // GID tab MURID; semak gid= pada URL tab Google Sheets.
+  google.charts.load('current',{packages:['corechart']});
+  google.charts.setOnLoadCallback(loadData);
+
+  function loadData(){
+    const status=document.getElementById('status');
+    status.textContent='Memuatkan data…';
+    const url=`https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=${SHEET_GID}&range=F1:L&tqx=out:json`;
+    const query=new google.visualization.Query(url);
+    query.setQuery('select F,G,H,I,J,K,L');
+    query.send(response=>{
+      if(response.isError()){status.textContent='Data tidak dapat dibaca. Pastikan tab Dashboard/MURID boleh diakses umum dan gid betul.';return;}
+      const table=response.getDataTable();
+      const exams=[1,2,3,4,5,6], examNames=['AR1','AR2','UASA','AMALI','Percubaan SPM 1','Percubaan SPM 2'];
+      const byTp=new Map(); let pupils=0,tpTotal=0,scoreSum=0,scoreCount=0;
+      for(let r=0;r<table.getNumberOfRows();r++){
+        const tp=table.getValue(r,0); if(tp===null||tp==='')continue;
+        pupils++; const tpNum=Number(tp); if(Number.isFinite(tpNum)){tpTotal+=tpNum;}
+        if(!byTp.has(String(tp)))byTp.set(String(tp),exams.map(()=>({sum:0,n:0})));
+        const bucket=byTp.get(String(tp));
+        exams.forEach((col,i)=>{const v=table.getValue(r,col);if(typeof v==='number'&&Number.isFinite(v)){bucket[i].sum+=v;bucket[i].n++;scoreSum+=v;scoreCount++;}});
+      }
+      document.getElementById('total').textContent=pupils.toLocaleString('ms-MY');
+      document.getElementById('avgTp').textContent=pupils?(tpTotal/pupils).toFixed(1):'—';
+      document.getElementById('avgExam').textContent=scoreCount?(scoreSum/scoreCount).toFixed(1):'—';
+      const data=new google.visualization.DataTable();data.addColumn('string','TP');examNames.forEach(n=>data.addColumn('number',n));
+      [...byTp.entries()].sort((a,b)=>Number(a[0])-Number(b[0])).forEach(([tp,buckets])=>data.addRow(['TP '+tp,...buckets.map(x=>x.n?x.sum/x.n:null)]));
+      new google.visualization.ColumnChart(document.getElementById('chart')).draw(data,{height:370,backgroundColor:'transparent',colors:['#287b65','#66a98d','#d6a744','#7f9cbe','#9c83bd','#d28570'],legend:{position:'bottom'},vAxis:{minValue:0,title:'Purata markah'},hAxis:{title:'Tahap Penguasaan'},chartArea:{left:55,top:20,width:'88%',height:'72%'}});
+      status.className='muted';status.textContent='Data dipaparkan daripada tab MURID. Muat semula jika perubahan belum kelihatan.';
+    });
+  }
+  // Cuba segarkan data setiap 5 minit semasa laman terbuka.
+  setInterval(loadData,300000);
+</script></body></html>
