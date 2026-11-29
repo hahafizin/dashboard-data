@@ -1,70 +1,48 @@
 <!doctype html>
 <html lang="ms">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Dashboard Data Murid</title>
-  <script src="https://www.gstatic.com/charts/loader.js"></script>
-  <style>
-    :root{--ink:#17342d;--muted:#6d8179;--green:#176b59;--mint:#e7f3ed;--bg:#f3f7f4;--line:#e2ebe5}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif}
-    main{max-width:1120px;margin:auto;padding:28px 20px 50px}.hero{padding:30px;border-radius:24px;background:linear-gradient(120deg,#123f39,#247d67);color:white}
-    .eyebrow{margin:0;color:#c9e5d8;font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:700}h1{margin:7px 0;font-size:clamp(27px,4vw,40px)}.sub{margin:0;color:#d9eee3}
-    .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 2px 12px}.row h2{margin:0;font-size:17px}
-    button{border:1px solid var(--line);border-radius:10px;background:white;color:var(--green);padding:9px 14px;font-weight:700;cursor:pointer}
-    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card,.panel{border:1px solid var(--line);border-radius:17px;background:white;box-shadow:0 8px 22px #17342d0a}
-    .card{padding:20px}.label{margin:0;color:var(--muted);font-size:12px;font-weight:700}.value{margin:12px 0 0;font-size:34px;font-weight:800;color:var(--green)}
-    .panel{margin-top:14px;padding:20px}.panel h2{margin:0 0 12px;font-size:16px}#chart{height:390px}.notice{margin-top:14px;padding:13px 15px;background:#fffdf2;border:1px solid #eee6c9;border-radius:12px;color:#6c674a;font-size:12px}
-    #status{min-height:24px;margin:12px 2px;color:#a0443d;font-size:13px}.muted{color:var(--muted)}
-    @media(max-width:700px){main{padding:14px 12px}.hero{padding:23px}.cards{grid-template-columns:1fr}.card{padding:16px}.value{font-size:29px}#chart{height:360px}}
-  </style>
-</head>
-<body><main>
-  <header class="hero"><p class="eyebrow">Ringkasan prestasi</p><h1>Dashboard Data Murid</h1><p class="sub">Agregat murid dan purata markah peperiksaan mengikut TP</p></header>
-  <div class="row"><h2>Gambaran keseluruhan</h2><button id="refresh" onclick="loadData()">Muat semula</button></div>
-  <section class="cards">
-    <article class="card"><p class="label">Jumlah murid</p><p id="total" class="value">—</p></article>
-    <article class="card"><p class="label">Purata TP</p><p id="avgTp" class="value">—</p></article>
-    <article class="card"><p class="label">Purata markah keseluruhan</p><p id="avgExam" class="value">—</p></article>
-  </section>
-  <section class="panel"><h2>Purata markah peperiksaan mengikut TP</h2><div id="chart"></div></section>
-  <div class="notice">Paparan ini hanya mengambil lajur TP dan markah exam (F:L). Nama dan nombor IC tidak dibaca atau dipaparkan.</div>
-  <p id="status"></p>
-</main>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Pendidikan Islam</title>
+<script src="https://www.gstatic.com/charts/loader.js"></script>
+<style>
+:root{--navy:#153b36;--green:#18715c;--mint:#e6f2eb;--bg:#f4f7f5;--ink:#19312d;--muted:#74847e;--line:#e1e9e4;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,sans-serif}.layout{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.side{position:sticky;top:0;height:100vh;background:var(--navy);color:white;padding:25px 16px}.brand{display:flex;align-items:center;gap:11px;padding:5px 10px 28px}.logo{width:37px;height:37px;border-radius:12px;background:#d9eee3;color:var(--navy);display:grid;place-items:center;font-weight:900}.brand strong{font-size:14px}.brand small{display:block;color:#b8d3c8;font-size:11px}.navlabel{margin:12px 10px 8px;color:#91b5a6;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.nav button{display:flex;width:100%;align-items:center;gap:11px;border:0;border-radius:10px;padding:11px 12px;margin:4px 0;background:transparent;color:#d6e7df;text-align:left;font:inherit;font-size:13px;cursor:pointer}.nav button.active,.nav button:hover{background:#ffffff19;color:white}.nav .icon{width:21px;text-align:center;font-size:16px}.sidefoot{position:absolute;bottom:20px;left:26px;right:22px;color:#9bbbae;font-size:11px}.main{min-width:0;padding:30px clamp(16px,4vw,48px) 50px;max-width:1500px;width:100%;margin:auto}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:23px}.eyebrow{margin:0 0 5px;color:var(--green);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1{margin:0;font-size:clamp(25px,3vw,35px);letter-spacing:-.035em}.subtitle{margin:5px 0 0;color:var(--muted)}.actions{display:flex;gap:8px;align-items:center}.btn{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:white;color:var(--green);font:inherit;font-weight:700;cursor:pointer}.btn:hover{background:var(--mint)}.updated{color:var(--muted);font-size:11px;margin-top:8px;text-align:right}.page{display:none}.page.active{display:block}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0}.card,.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 7px 20px #153b3608}.card{padding:17px}.card .label{margin:0;color:var(--muted);font-size:11px;font-weight:750}.card .value{margin:8px 0 0;color:var(--green);font-size:27px;font-weight:850;letter-spacing:-.03em}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.panel{padding:17px;min-width:0}.panel h2{font-size:14px;margin:0 0 4px}.caption{color:var(--muted);font-size:11px;margin:0 0 8px}.chart{width:100%;height:300px}.tablewrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:11px}.data{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}.data th{position:sticky;top:0;background:#edf4ef;color:#47665b;text-align:left;font-size:10px;letter-spacing:.04em;text-transform:uppercase}.data th,.data td{padding:9px 11px;border-bottom:1px solid #edf1ee}.data tbody tr:hover{background:#f7faf8}.search{width:min(100%,300px);padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:8px 0 12px}.note{margin-top:14px;padding:12px 14px;background:#fffdf2;border:1px solid #eee6c9;border-radius:11px;color:#6c674a;font-size:11px}.status{color:#a0443d;font-size:12px;min-height:20px;margin:12px 0}.empty{padding:35px;text-align:center;color:var(--muted)}.gradegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.gradepanel{background:white;border:1px solid var(--line);border-radius:15px;padding:15px}.gradepanel h3{font-size:13px;margin:0}.gradepanel .chart{height:260px}
+@media(max-width:900px){.layout{grid-template-columns:205px 1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.layout{display:block}.side{position:relative;height:auto;padding:10px 12px}.brand{padding:4px 8px 10px}.navlabel,.sidefoot{display:none}.nav{display:flex;overflow:auto;gap:5px}.nav button{width:auto;white-space:nowrap;margin:0;padding:9px}.nav .icon{display:none}.main{padding:20px 12px}.head{display:block}.actions{margin-top:10px}.updated{text-align:left}.cards{gap:8px}.card{padding:13px}.card .value{font-size:23px}.grid,.gradegrid{grid-template-columns:1fr}.chart{height:260px}}
+</style></head>
+<body><div class="layout">
+<aside class="side"><div class="brand"><div class="logo">PI</div><div><strong>Dashboard</strong><small>Pendidikan Islam</small></div></div><div class="navlabel">Paparan</div><nav class="nav"><button class="active" data-page="murid"><span class="icon">◉</span>Data Murid</button><button data-page="guru"><span class="icon">♙</span>Data Guru</button><button data-page="analisis"><span class="icon">▥</span>Analisis Markah</button></nav><div class="sidefoot">Data disegerakkan daripada Google Sheets</div></aside>
+<main class="main"><header class="head"><div><p class="eyebrow">Ringkasan & analisis</p><h1 id="pageTitle">Data Murid</h1><p class="subtitle">Paparan data sekolah dalam satu dashboard</p></div><div class="actions"><button class="btn" id="refresh">Muat semula</button><div id="updated" class="updated">Menunggu data</div></div></header>
+<p id="status" class="status">Memuatkan data…</p>
+<section id="page-murid" class="page active"><div class="cards"><article class="card"><p class="label">Jumlah murid</p><p class="value" id="studentTotal">—</p></article><article class="card"><p class="label">Lelaki</p><p class="value" id="studentMale">—</p></article><article class="card"><p class="label">Perempuan</p><p class="value" id="studentFemale">—</p></article><article class="card"><p class="label">Kelas</p><p class="value" id="classTotal">—</p></article></div><div class="grid"><article class="panel"><h2>Jantina murid</h2><div id="genderChart" class="chart"></div></article><article class="panel"><h2>Asrama / Harian</h2><div id="boardingChart" class="chart"></div></article><article class="panel"><h2>Taburan kelas</h2><div id="classChart" class="chart"></div></article><article class="panel"><h2>Senarai pelajar</h2><p class="caption">Semua lajur data murid kecuali IC</p><input id="studentSearch" class="search" placeholder="Cari nama atau kelas…"><div id="studentTable"></div></article></div></section>
+<section id="page-guru" class="page"><div class="cards"><article class="card"><p class="label">Jumlah guru</p><p class="value" id="teacherTotal">—</p></article><article class="card"><p class="label">Lelaki</p><p class="value" id="teacherMale">—</p></article><article class="card"><p class="label">Perempuan</p><p class="value" id="teacherFemale">—</p></article></div><div class="grid"><article class="panel"><h2>Jantina guru</h2><div id="teacherGenderChart" class="chart"></div></article><article class="panel"><h2>Senarai guru</h2><p class="caption">Nama dan jantina</p><div id="teacherTable"></div></article></div></section>
+<section id="page-analisis" class="page"><div class="cards"><article class="card"><p class="label">Murid dianalisis</p><p class="value" id="analysisTotal">—</p></article><article class="card"><p class="label">Purata keseluruhan TP</p><p class="value" id="analysisTp">—</p></article><article class="card"><p class="label">Peperiksaan</p><p class="value">6</p></article></div><div class="grid"><article class="panel"><h2>Taburan TP (1–6)</h2><div id="tpChart" class="chart"></div></article></div><h2 style="margin:22px 2px 11px">Gred mengikut peperiksaan</h2><div id="gradeCharts" class="gradegrid"></div></section>
+<div class="note">Paparan tidak memuatkan lajur IC. Pastikan sumber awam yang disambungkan juga tidak mengandungi atau mendedahkan lajur IC.</div>
+</main></div>
 <script>
-  // Tukar SPREADSHEET_ID jika ID Google Sheet berbeza.
-  // Tab MURID dalam Data.xlsx mempunyai TP di F dan markah di G:L.
-  const SPREADSHEET_ID = '1io35RCmW-hnB644RruDWLT_VbDhCCOj0BkK_cZE1iEE';
-  const SHEET_GID = '0'; // GID tab MURID; semak gid= pada URL tab Google Sheets.
-  google.charts.load('current',{packages:['corechart']});
-  google.charts.setOnLoadCallback(loadData);
-
-  function loadData(){
-    const status=document.getElementById('status');
-    status.textContent='Memuatkan data…';
-    const url=`https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?gid=${SHEET_GID}&range=F1:L&tqx=out:json`;
-    const query=new google.visualization.Query(url);
-    query.setQuery('select F,G,H,I,J,K,L');
-    query.send(response=>{
-      if(response.isError()){status.textContent='Data tidak dapat dibaca. Pastikan tab Dashboard/MURID boleh diakses umum dan gid betul.';return;}
-      const table=response.getDataTable();
-      const exams=[1,2,3,4,5,6], examNames=['AR1','AR2','UASA','AMALI','Percubaan SPM 1','Percubaan SPM 2'];
-      const byTp=new Map(); let pupils=0,tpTotal=0,scoreSum=0,scoreCount=0;
-      for(let r=0;r<table.getNumberOfRows();r++){
-        const tp=table.getValue(r,0); if(tp===null||tp==='')continue;
-        pupils++; const tpNum=Number(tp); if(Number.isFinite(tpNum)){tpTotal+=tpNum;}
-        if(!byTp.has(String(tp)))byTp.set(String(tp),exams.map(()=>({sum:0,n:0})));
-        const bucket=byTp.get(String(tp));
-        exams.forEach((col,i)=>{const v=table.getValue(r,col);if(typeof v==='number'&&Number.isFinite(v)){bucket[i].sum+=v;bucket[i].n++;scoreSum+=v;scoreCount++;}});
-      }
-      document.getElementById('total').textContent=pupils.toLocaleString('ms-MY');
-      document.getElementById('avgTp').textContent=pupils?(tpTotal/pupils).toFixed(1):'—';
-      document.getElementById('avgExam').textContent=scoreCount?(scoreSum/scoreCount).toFixed(1):'—';
-      const data=new google.visualization.DataTable();data.addColumn('string','TP');examNames.forEach(n=>data.addColumn('number',n));
-      [...byTp.entries()].sort((a,b)=>Number(a[0])-Number(b[0])).forEach(([tp,buckets])=>data.addRow(['TP '+tp,...buckets.map(x=>x.n?x.sum/x.n:null)]));
-      new google.visualization.ColumnChart(document.getElementById('chart')).draw(data,{height:370,backgroundColor:'transparent',colors:['#287b65','#66a98d','#d6a744','#7f9cbe','#9c83bd','#d28570'],legend:{position:'bottom'},vAxis:{minValue:0,title:'Purata markah'},hAxis:{title:'Tahap Penguasaan'},chartArea:{left:55,top:20,width:'88%',height:'72%'}});
-      status.className='muted';status.textContent='Data dipaparkan daripada tab MURID. Muat semula jika perubahan belum kelihatan.';
-    });
-  }
-  // Cuba segarkan data setiap 5 minit semasa laman terbuka.
-  setInterval(loadData,300000);
+// Penting: sediakan salinan awam yang telah dibersihkan (tanpa IC).
+// Tab MURID_PUBLIC: NAMA,KELAS,JANTINA,ASRAMA,TP,AR1,AR2,UASA,AMALI,PERCUBAAN_SPM_1,PERCUBAAN_SPM_2
+// Tab GURU_PUBLIC: NAMA,JANTINA. Tab ANALISIS_PUBLIC: julat gred D1:F7 dan H1:J7.
+// Terbitkan tab-tab ini ke web, jangan terbitkan tab MURID asal yang mempunyai IC.
+const CONFIG={spreadsheetId:'GANTI_DENGAN_ID_SHEET_AWAM',gids:{murid:'GID_MURID_PUBLIC',guru:'GID_GURU_PUBLIC',analisis:'GID_ANALISIS_PUBLIC'},refreshMs:300000};
+const exams=['AR1','AR2','UASA','AMALI','PERCUBAAN_SPM_1','PERCUBAAN_SPM_2'];
+let cache={students:[],teachers:[],grade13:[],grade45:[]};
+google.charts.load('current',{packages:['corechart']});google.charts.setOnLoadCallback(loadAll);
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+b.dataset.page));document.getElementById('pageTitle').textContent=b.textContent.trim();drawVisibleCharts()}));
+document.getElementById('refresh').addEventListener('click',loadAll);document.getElementById('studentSearch').addEventListener('input',()=>renderStudentTable(cache.students));
+function queryTab(gid,query){return new Promise((resolve,reject)=>{const url=`https://docs.google.com/spreadsheets/d/${CONFIG.spreadsheetId}/gviz/tq?gid=${gid}&tqx=out:json`;const q=new google.visualization.Query(url);if(query)q.setQuery(query);q.send(r=>r.isError()?reject(new Error(r.getMessage())):resolve(r.getDataTable()))})}
+function rows(dt){const out=[];for(let r=0;r<dt.getNumberOfRows();r++){const o={};for(let c=0;c<dt.getNumberOfColumns();c++){const label=dt.getColumnLabel(c).trim().toUpperCase();o[label]=dt.getValue(r,c)}out.push(o)}return out}
+async function loadAll(){const s=document.getElementById('status');s.textContent='Memuatkan data daripada Google Sheets…';try{const [m,g,a]=await Promise.all([queryTab(CONFIG.gids.murid,'select *'),queryTab(CONFIG.gids.guru,'select *'),queryTab(CONFIG.gids.analisis,'select D,E,F,H,I,J')]);cache.students=rows(m);cache.teachers=rows(g);cache.grade13=gradeRows(a,0);cache.grade45=gradeRows(a,3);renderAll();s.textContent='Data berjaya dimuatkan.';s.style.color='#18715c';document.getElementById('updated').textContent='Dikemas kini '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}catch(e){s.textContent='Data tidak dapat dibaca. Semak ID Sheet, GID tab dan tetapan Publish to web. '+e.message;s.style.color='#a0443d'}}
+function gradeRows(dt,start){const x=[];for(let r=1;r<Math.min(7,dt.getNumberOfRows());r++){const label=dt.getValue(r,start);if(label!=null)x.push({grade:String(label),min:Number(dt.getValue(r,start+1)),max:Number(dt.getValue(r,start+2))})}return x}
+function renderAll(){const ss=cache.students,gg=cache.teachers;const male=count(ss,'JANTINA','L'),female=count(ss,'JANTINA','P');set('studentTotal',ss.length);set('studentMale',male);set('studentFemale',female);set('classTotal',new Set(ss.map(x=>x.KELAS).filter(Boolean)).size);set('teacherTotal',gg.length);set('teacherMale',count(gg,'JANTINA','L'));set('teacherFemale',count(gg,'JANTINA','P'));set('analysisTotal',ss.length);const tps=ss.map(x=>Number(x.TP)).filter(Number.isFinite);set('analysisTp',tps.length?(tps.reduce((a,b)=>a+b,0)/tps.length).toFixed(1):'—');renderStudentTable(ss);renderTeacherTable(gg);drawVisibleCharts()}
+function count(data,key,value){return data.filter(x=>String(x[key]??'').trim().toUpperCase()===value).length}function set(id,v){document.getElementById(id).textContent=Number(v).toLocaleString('ms-MY')}
+function pie(id,title,pairs){const d=new google.visualization.DataTable();d.addColumn('string','Kategori');d.addColumn('number','Bilangan');pairs.filter(x=>x[1]>0).forEach(x=>d.addRow(x));new google.visualization.PieChart(document.getElementById(id)).draw(d,{pieHole:.45,legend:{position:'right',textStyle:{fontSize:12}},chartArea:{width:'92%',height:'85%'},colors:['#18715c','#d5a842','#7198a8','#aa83b3','#dc8b73','#8cab69']})}
+function distribution(data,key){const m=new Map();data.forEach(x=>{const k=String(x[key]??'').trim();if(k)m.set(k,(m.get(k)||0)+1)});return [...m.entries()]}
+function drawVisibleCharts(){if(!google.visualization)return;if(document.getElementById('page-murid').classList.contains('active')){pie('genderChart','Jantina',distribution(cache.students,'JANTINA').map(([k,v])=>[k==='L'?'Lelaki':k==='P'?'Perempuan':k,v]));pie('boardingChart','Asrama / Harian',distribution(cache.students,'ASRAMA').map(([k,v])=>[String(k)==='1'?'Asrama':String(k)==='0'?'Harian':k,v]));pie('classChart','Kelas',distribution(cache.students,'KELAS'));}
+if(document.getElementById('page-guru').classList.contains('active'))pie('teacherGenderChart','Jantina guru',distribution(cache.teachers,'JANTINA').map(([k,v])=>[k==='L'?'Lelaki':k==='P'?'Perempuan':k,v]));
+if(document.getElementById('page-analisis').classList.contains('active')){pie('tpChart','TP',Array.from({length:6},(_,i)=>['TP '+(i+1),cache.students.filter(x=>Number(x.TP)===i+1).length]));renderGradeCharts()}}
+function renderStudentTable(data){const q=document.getElementById('studentSearch').value.trim().toLowerCase();const arr=data.filter(x=>!q||String(x.NAMA||'').toLowerCase().includes(q)||String(x.KELAS||'').toLowerCase().includes(q));const cols=['NAMA','KELAS','JANTINA','ASRAMA','TP',...exams];table('studentTable',cols,arr)}
+function renderTeacherTable(data){table('teacherTable',['NAMA','JANTINA'],data)}
+function table(id,cols,data){const box=document.getElementById(id),t=document.createElement('table');t.className='data';const head=document.createElement('thead'),hr=document.createElement('tr');cols.forEach(c=>{const th=document.createElement('th');th.textContent=c;hr.appendChild(th)});head.appendChild(hr);t.appendChild(head);const body=document.createElement('tbody');data.forEach(row=>{const tr=document.createElement('tr');cols.forEach(c=>{const td=document.createElement('td');let v=row[c];if(c==='JANTINA')v=String(v)==='L'?'Lelaki':String(v)==='P'?'Perempuan':v;if(c==='ASRAMA')v=String(v)==='1'?'Asrama':String(v)==='0'?'Harian':v;td.textContent=v==null?'':String(v);tr.appendChild(td)});body.appendChild(tr)});t.appendChild(body);box.replaceChildren();const wrap=document.createElement('div');wrap.className='tablewrap';wrap.appendChild(t);box.appendChild(wrap)}
+function grade(score,levels){if(score==null||score==='')return null;const n=Number(score);if(!Number.isFinite(n))return null;const g=levels.find(x=>n>=x.min&&n<=x.max);return g?g.grade:null}
+function renderGradeCharts(){const host=document.getElementById('gradeCharts');host.replaceChildren();exams.forEach(exam=>{const panel=document.createElement('article');panel.className='gradepanel';const h=document.createElement('h3');h.textContent=exam;const div=document.createElement('div');div.className='chart';panel.append(h,div);host.appendChild(panel);const counts=new Map('ABCDEF'.split('').map(x=>[x,0]));cache.students.forEach(st=>{const form=Number(String(st.KELAS??'').match(/\d/)?.[0]);const levels=form>=4?cache.grade45:cache.grade13;const g=grade(st[exam],levels);if(g&&counts.has(g))counts.set(g,counts.get(g)+1)});const dt=new google.visualization.DataTable();dt.addColumn('string','Gred');dt.addColumn('number','Murid');[...counts.entries()].forEach(x=>dt.addRow(x));new google.visualization.PieChart(div).draw(dt,{pieHole:.4,legend:{position:'right',textStyle:{fontSize:11}},chartArea:{width:'95%',height:'80%'},colors:['#18715c','#388b70','#d5a842','#7198a8','#aa83b3','#d47a70']})})}
+setInterval(loadAll,CONFIG.refreshMs);
 </script></body></html>
